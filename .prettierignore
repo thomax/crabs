@@ -1,5 +1,9 @@
-# Ignore files for PNPM, NPM and YARN
+# Lockfiles
 pnpm-lock.yaml
 package-lock.json
 yarn.lock
-node_modules/*
+
+# Build output and generated files
+node_modules
+dist
+.sanity
