@@ -38,5 +38,6 @@ A fun lil' game about moving crabs
 
 ## FAQ
 Q: Why is the UI in the frontend so ugly?
+
 A: Because its bones are bare
 
