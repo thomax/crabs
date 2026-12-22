@@ -209,7 +209,7 @@ app.post('/matches/:matchId/join', async (req, res) => {
 		const match = await joinMatch(matchId, user._id)
 		return res.json(match)
 	} catch (error) {
-		return res.status(500).json({ error: errorMessage(error) })
+		return res.status(400).json({ error: errorMessage(error) })
 	}
 })
 

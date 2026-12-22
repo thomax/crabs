@@ -21,7 +21,7 @@
 	<nav>
 		<Link to="/">Home</Link>
 		{#if $currentUser}
-			<Link to="/profile">{$currentUser.name}</Link>
+			<Link to="/profile">{$currentUser.name?.split(' ')[0]}</Link>
 		{:else}
 			<button type="button" class="btn btn-info" onclick={handleLoginWithGoogle}>Log in with Google</button>
 		{/if}

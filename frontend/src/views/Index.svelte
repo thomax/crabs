@@ -32,7 +32,7 @@
 </script>
 
 <h1>Welcome to crabs 🦀</h1>
-{#if $currentMatch}
+{#if $currentMatch && ['lobby', 'active'].includes($currentMatch.state)}
 	<div>
 		Current match: <a href={'/matches/' + $currentMatch.slug.current}>{$currentMatch.slug.current}</a>
 		[{$currentMatch.state}]

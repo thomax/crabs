@@ -75,22 +75,23 @@ export const createMatch = async (match: NewMatch) => {
 }
 
 export const joinMatch = async (matchIdentifier: string, userId: string) => {
-	let matchId: string | undefined = matchIdentifier
-	let match: Match | null = null
-	if (matchIdentifier.length === 5) {
-		match = (await getMatch({ slug: matchIdentifier }).then(match => match?._id ?? null)) as Match | null
-		matchId = match?._id
+	const options = matchIdentifier.length === 5 ? { slug: matchIdentifier } : { _id: matchIdentifier }
+	const match = await getMatch(options)
+	if (!match) {
+		throw new Error('Unknown match')
 	}
-	if (!matchId) {
-		throw new Error('Invalid match ID')
+	// Match must be in lobby state to join
+	if (match.state !== 'lobby') {
+		throw new Error('Match is not in the lobby state')
 	}
+
 	// silently return match if user already joined
 	if (match?.players?.some(player => player._ref === userId)) {
 		return match
 	}
-
+	// Add user to players array
 	return client
-		.patch(matchId)
+		.patch(match._id)
 		.setIfMissing({ players: [] })
 		.append('players', [{ _type: 'reference', _ref: userId, _key: userId }])
 		.commit<Match>()
