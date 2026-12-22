@@ -60,12 +60,17 @@ export const createMatch = async (match: NewMatch) => {
 
 export const joinMatch = async (matchIdentifier: string, userId: string) => {
 	let matchId: string | undefined = matchIdentifier
+	let match: Match | null = null
 	if (matchIdentifier.length === 5) {
-		const match = (await getMatch({ slug: matchIdentifier }).then(match => match?._id ?? null)) as Match | null
+		match = (await getMatch({ slug: matchIdentifier }).then(match => match?._id ?? null)) as Match | null
 		matchId = match?._id
 	}
 	if (!matchId) {
 		throw new Error('Invalid match ID')
+	}
+	// silently return match if user already joined
+	if (match?.players?.some(player => player._ref === userId)) {
+		return match
 	}
 
 	return client

@@ -27,13 +27,12 @@
 	})
 </script>
 
-<h1>Match [{matchSlug}]</h1>
-<div>
-	{#if isLoading}
-		Loading match...
-	{:else if $currentMatch && $currentMatch.slug.current === matchSlug}
-		<div>Let's play!!! Match ID: {$currentMatch.slug.current}</div>
-	{:else}
-		<div>404</div>
-	{/if}
-</div>
+{#if isLoading}
+	<div>Loading match...</div>
+{:else if $currentMatch && $currentMatch.slug.current === matchSlug}
+	<h1>Match [{matchSlug}]</h1>
+	<div>Let's play!!!</div>
+{:else}
+	<h1>404</h1>
+	<div>No match by slug: {matchSlug}</div>
+{/if}

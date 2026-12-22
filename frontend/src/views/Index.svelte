@@ -5,6 +5,7 @@
 	import type { Match } from '../sanity.types'
 
 	let matchSlug = $state<string | null>(null)
+	let errorMessage = $state<string | null>(null)
 
 	const handleStartNewMatch = async () => {
 		const match = await startNewMatch()
@@ -22,6 +23,7 @@
 		const match = (await joinMatch(matchSlug)) as Match | null
 		if (!match) {
 			console.error('Failed to join match with ID:', matchSlug)
+			errorMessage = `Failed to join match with ID: ${matchSlug}`
 			return
 		}
 		$currentMatch = match
@@ -29,9 +31,12 @@
 	}
 </script>
 
-<h1>Welcome :)</h1>
+<h1>Welcome to crabs 🦀</h1>
 {#if $currentMatch}
-	<div>Current Match: {$currentMatch}</div>
+	<div>
+		Current match: <a href={'/matches/' + $currentMatch.slug.current}>{$currentMatch.slug.current}</a>
+		[{$currentMatch.state}]
+	</div>
 {:else}
 	<div>
 		<button type="button" class="btn btn-info" onclick={handleStartNewMatch}>Start New Match</button>
@@ -39,5 +44,8 @@
 	<div>
 		<input type="text" placeholder="Enter match ID" class="form-control" bind:value={matchSlug} />
 		<button type="button" class="btn btn-info" onclick={handleJoinMatch}>Join Match</button>
+		{#if errorMessage}
+			<div class="text-danger">{errorMessage}</div>
+		{/if}
 	</div>
 {/if}
