@@ -13,17 +13,17 @@ import type { User as SanityUser } from './src/sanity.types.ts'
 
 // req.user is the logged-in Sanity user (the session stores only its _id)
 declare global {
-  namespace Express {
-    interface User extends SanityUser {}
-  }
+	namespace Express {
+		interface User extends SanityUser {}
+	}
 }
 
 const frontendOrigin = 'http://localhost:5173'
 const serverPort = 3000
 const serverOrigin = 'http://localhost:' + serverPort
 const corsOptions = {
-  origin: frontendOrigin,
-  credentials: true
+	origin: frontendOrigin,
+	credentials: true,
 }
 // Create server
 const app = express()
@@ -34,158 +34,156 @@ app.use(passport.initialize())
 app.use(passport.session())
 app.use(cors(corsOptions)) // https://expressjs.com/en/resources/middleware/cors.html
 
-
 passport.serializeUser((user, done) => {
-  done(null, user._id)
+	done(null, user._id)
 })
 passport.deserializeUser(async (id: unknown, done) => {
-  // Sessions from before this change hold a Google profile, not an _id: treat them as logged out
-  if (typeof id !== 'string') {
-    return done(null, false)
-  }
-  try {
-    const user = await getUser({ _id: id })
-    done(null, user ?? false) // false = user was deleted, so log out
-  } catch (error) {
-    done(error)
-  }
+	// Sessions from before this change hold a Google profile, not an _id: treat them as logged out
+	if (typeof id !== 'string') {
+		return done(null, false)
+	}
+	try {
+		const user = await getUser({ _id: id })
+		done(null, user ?? false) // false = user was deleted, so log out
+	} catch (error) {
+		done(error)
+	}
 })
 
 // Google OAuth Strategy setup
-passport.use(new GoogleStrategy({
-  clientID: requireEnv('GOOGLE_CLIENT_ID'),
-  clientSecret: requireEnv('GOOGLE_CLIENT_SECRET'),
-  callbackURL: `${serverOrigin}/auth/google/callback`
-}, async (accessToken, refreshToken, profile, done) => {
-  // Find or create the Sanity user for this Google account; it becomes req.user
-  try {
-    const newUser = oauthToSanity(profile)
-    const existingUser = await getUser({ email: newUser.email })
-    if (existingUser) {
-      return done(null, existingUser)
-    }
-    console.log('User didnt exist, creating')
-    return done(null, await createUser(newUser))
-  } catch (error) {
-    return done(error as Error)
-  }
-}))
+passport.use(
+	new GoogleStrategy(
+		{
+			clientID: requireEnv('GOOGLE_CLIENT_ID'),
+			clientSecret: requireEnv('GOOGLE_CLIENT_SECRET'),
+			callbackURL: `${serverOrigin}/auth/google/callback`,
+		},
+		async (accessToken, refreshToken, profile, done) => {
+			// Find or create the Sanity user for this Google account; it becomes req.user
+			try {
+				const newUser = oauthToSanity(profile)
+				const existingUser = await getUser({ email: newUser.email })
+				if (existingUser) {
+					return done(null, existingUser)
+				}
+				console.log('User didnt exist, creating')
+				return done(null, await createUser(newUser))
+			} catch (error) {
+				return done(error as Error)
+			}
+		}
+	)
+)
 
 const getAuthorizedUser = (req: Request) => (req.isAuthenticated() ? req.user : null)
 
 // Routes
-app.get('/auth/google',
-  passport.authenticate('google', { scope: ['profile', 'email'] })
-)
+app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }))
 
-app.get('/auth/google/callback',
-  passport.authenticate('google', { failureRedirect: '/' }),
-  (req, res) => {
-    res.redirect(frontendOrigin)
-  }
-)
+app.get('/auth/google/callback', passport.authenticate('google', { failureRedirect: '/' }), (req, res) => {
+	res.redirect(frontendOrigin)
+})
 
 // Get current user
 app.get('/auth/user', (req, res) => {
-  if (req.isAuthenticated()) {
-    return res.json(req.user)
-  } else {
-    return res.status(401).json({ error: 'Unauthorized' })
-  }
+	if (req.isAuthenticated()) {
+		return res.json(req.user)
+	} else {
+		return res.status(401).json({ error: 'Unauthorized' })
+	}
 })
 
 // Test endpoint
 app.get('/', (req, res) => {
-  return res.send('Hello World!')
+	return res.send('Hello World!')
 })
 
 // Get all matches for user
 app.get('/matches', async (req, res) => {
-  const user = getAuthorizedUser(req)
-  if (!user) {
-    return res.status(401).json({ error: 'Unauthorized' })
-  }
-  try {
-    const matches = await getMatches({ userId: user._id })
-    return res.json(matches)
-  } catch (error) {
-    return res.status(500).json({ error: errorMessage(error) })
-  }
+	const user = getAuthorizedUser(req)
+	if (!user) {
+		return res.status(401).json({ error: 'Unauthorized' })
+	}
+	try {
+		const matches = await getMatches({ userId: user._id })
+		return res.json(matches)
+	} catch (error) {
+		return res.status(500).json({ error: errorMessage(error) })
+	}
 })
 
 // Get a specific match by ID
 app.get('/matches/:matchId', async (req, res) => {
-  const user = getAuthorizedUser(req)
-  if (!user) {
-    return res.status(401).json({ error: 'Unauthorized' })
-  }
-  const { matchId } = req.params
-  try {
-    const match = await getMatch({ _id: matchId })
-    if (match) {
-      return res.json(match)
-    } else {
-      return res.status(404).json({ error: 'Match not found' })
-    }
-  } catch (error) {
-    return res.status(500).json({ error: errorMessage(error) })
-  }
+	const user = getAuthorizedUser(req)
+	if (!user) {
+		return res.status(401).json({ error: 'Unauthorized' })
+	}
+	const { matchId } = req.params
+	try {
+		const match = await getMatch({ _id: matchId })
+		if (match) {
+			return res.json(match)
+		} else {
+			return res.status(404).json({ error: 'Match not found' })
+		}
+	} catch (error) {
+		return res.status(500).json({ error: errorMessage(error) })
+	}
 })
 
 // Create match endpoint
 app.post('/matches', async (req, res) => {
-  const user = getAuthorizedUser(req)
-  if (!user) {
-    return res.status(401).json({ error: 'Unauthorized' })
-  }
-  try {
-    const match: NewMatch = {
-      _type: 'match',
-      slug: {
-        _type: 'slug',
-        current: generateSlug()
-      },
-      state: 'lobby',
-    }
-    const createdMatch = await createMatch(match)
-    await joinMatch(createdMatch._id, user._id)
-    return res.json({ success: true, match: createdMatch })
-  } catch (error) {
-    return res.status(500).json({ error: errorMessage(error) })
-  }
+	const user = getAuthorizedUser(req)
+	if (!user) {
+		return res.status(401).json({ error: 'Unauthorized' })
+	}
+	try {
+		const match: NewMatch = {
+			_type: 'match',
+			slug: {
+				_type: 'slug',
+				current: generateSlug(),
+			},
+			state: 'lobby',
+		}
+		const createdMatch = await createMatch(match)
+		await joinMatch(createdMatch._id, user._id)
+		return res.json(createdMatch)
+	} catch (error) {
+		return res.status(500).json({ error: errorMessage(error) })
+	}
 })
 
 // Join match endpoint
 app.post('/matches/:matchId/join', async (req, res) => {
-  const user = getAuthorizedUser(req)
-  if (!user) {
-    return res.status(401).json({ error: 'Unauthorized' })
-  }
-  const { matchId } = req.params
-  try {
-    const match = await joinMatch(matchId, user._id)
-    return res.json({ success: true, match })
-  } catch (error) {
-    return res.status(500).json({ error: errorMessage(error) })
-  }
+	const user = getAuthorizedUser(req)
+	if (!user) {
+		return res.status(401).json({ error: 'Unauthorized' })
+	}
+	const { matchId } = req.params
+	try {
+		const match = await joinMatch(matchId, user._id)
+		return res.json(match)
+	} catch (error) {
+		return res.status(500).json({ error: errorMessage(error) })
+	}
 })
 
 // Leave match endpoint
 app.post('/matches/:matchId/leave', async (req, res) => {
-  const user = getAuthorizedUser(req)
-  if (!user) {
-    return res.status(401).json({ error: 'Unauthorized' })
-  }
-  const { matchId } = req.params
-  try {
-    const match = await leaveMatch(matchId, user._id)
-    return res.json({ success: true, match })
-  } catch (error) {
-    return res.status(500).json({ error: errorMessage(error) })
-  }
+	const user = getAuthorizedUser(req)
+	if (!user) {
+		return res.status(401).json({ error: 'Unauthorized' })
+	}
+	const { matchId } = req.params
+	try {
+		const match = await leaveMatch(matchId, user._id)
+		return res.json(match)
+	} catch (error) {
+		return res.status(500).json({ error: errorMessage(error) })
+	}
 })
 
-
 app.listen(serverPort, () => {
-  console.log(`Example app listening on port ${serverPort}`)
+	console.log(`Example app listening on port ${serverPort}`)
 })

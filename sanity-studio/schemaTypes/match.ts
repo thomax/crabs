@@ -23,9 +23,7 @@ export const match = defineType({
 			title: 'Slug',
 			type: 'slug',
 			description: 'Match can be accessed on /match/the-slug. Also generates a QR-code.',
-			options: {
-				slugify: createSlug,
-			},
+			validation: Rule => Rule.required(),
 		}),
 		defineField({
 			name: 'state',
@@ -36,6 +34,7 @@ export const match = defineType({
 				list: ['lobby', 'active', 'finished'],
 			},
 			fieldset: 'match-state',
+			validation: Rule => Rule.required(),
 		}),
 		defineField({
 			name: 'activeState',
@@ -70,4 +69,23 @@ export const match = defineType({
 			fieldset: 'match-state',
 		}),
 	],
+	initialValue: {
+		slug: { current: createSlug() },
+		state: 'lobby',
+	},
+	preview: {
+		select: {
+			slug: 'slug',
+			players: 'players',
+			state: 'state',
+			activeState: 'activeState',
+		},
+		prepare(selection) {
+			const { slug, players, state, activeState } = selection
+			return {
+				title: `${slug.current} [${state}/${activeState || '-'}]`,
+				subtitle: `Players: ${players.length}`,
+			}
+		},
+	},
 })

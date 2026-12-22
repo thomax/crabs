@@ -4,11 +4,11 @@ import type { Match, User } from './sanity.types.ts'
 import { requireEnv } from './utils.ts'
 
 export const client = createClient({
-  projectId: requireEnv('SANITY_PROJECT_ID'),
-  dataset: requireEnv('SANITY_DATASET'),
-  useCdn: false,
-  apiVersion: '2026-12-22',
-  token: process.env.SANITY_SECRET_TOKEN
+	projectId: requireEnv('SANITY_PROJECT_ID'),
+	dataset: requireEnv('SANITY_DATASET'),
+	useCdn: false,
+	apiVersion: '2026-12-22',
+	token: process.env.SANITY_SECRET_TOKEN,
 })
 
 // Documents as we create them; Sanity adds _id, _rev and the timestamps
@@ -26,47 +26,58 @@ const matchByIdQuery = '*[_type == "match" && _id == $id][0]'
 const matchBySlugQuery = '*[_type == "match" && slug.current == $slug][0]'
 
 export const getUser = async (options: { _id?: string; email?: string }) => {
-  const { email, _id } = options
-  if (_id) {
-    return client.fetch<User | null>(userByIdQuery, { id: _id })
-  } else if (email) {
-    return client.fetch<User | null>(userByEmailQuery, { email })
-  }
-  return null
+	const { email, _id } = options
+	if (_id) {
+		return client.fetch<User | null>(userByIdQuery, { id: _id })
+	} else if (email) {
+		return client.fetch<User | null>(userByEmailQuery, { email })
+	}
+	return null
 }
 
 export const createUser = async (user: NewUser) => {
-  return client.create(user)
+	return client.create(user)
 }
 
 export const getMatches = async (options: { userId: string }) => {
-  const { userId } = options
-  return client.fetch<Match[]>(matchesForUserQuery, { userId })
+	const { userId } = options
+	return client.fetch<Match[]>(matchesForUserQuery, { userId })
 }
 
 export const getMatch = async (options: { _id?: string; slug?: string }) => {
-  const { slug, _id } = options
-  if (_id) {
-    return client.fetch<Match | null>(matchByIdQuery, { id: _id })
-  } else if (slug) {
-    return client.fetch<Match | null>(matchBySlugQuery, { slug })
-  }
-  return null
+	const { slug, _id } = options
+	if (_id) {
+		return client.fetch<Match | null>(matchByIdQuery, { id: _id })
+	} else if (slug) {
+		return client.fetch<Match | null>(matchBySlugQuery, { slug })
+	}
+	return null
 }
 
 export const createMatch = async (match: NewMatch) => {
-  return client.create(match)
+	return client.create(match)
 }
 
-export const joinMatch = async (matchId: string, userId: string) => {
-  return client.patch(matchId)
-    .setIfMissing({ players: [] })
-    .append('players', [{ _type: 'reference', _ref: userId, _key: userId }])
-    .commit<Match>()
+export const joinMatch = async (matchIdentifier: string, userId: string) => {
+	let matchId: string | undefined = matchIdentifier
+	if (matchIdentifier.length === 5) {
+		const match = (await getMatch({ slug: matchIdentifier }).then(match => match?._id ?? null)) as Match | null
+		matchId = match?._id
+	}
+	if (!matchId) {
+		throw new Error('Invalid match ID')
+	}
+
+	return client
+		.patch(matchId)
+		.setIfMissing({ players: [] })
+		.append('players', [{ _type: 'reference', _ref: userId, _key: userId }])
+		.commit<Match>()
 }
 
 export const leaveMatch = async (matchId: string, userId: string) => {
-  return client.patch(matchId)
-    .unset([`players[_ref == "${userId}"]`])
-    .commit<Match>()
+	return client
+		.patch(matchId)
+		.unset([`players[_ref == "${userId}"]`])
+		.commit<Match>()
 }

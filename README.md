@@ -39,17 +39,10 @@ A fun lil' game about moving crabs
 - In your terminal, run `npm install && npm run dev` in the `frontend`, `backend` and `sanity-studio` folders.
 - Point your browser to http://localhost:5173 and you're off!
 
-### When the schema or queries change
-
-TypeScript types for Sanity documents and GROQ query results are generated from the studio schema (`sanity-studio/schemaTypes`) and the `defineQuery()` calls in `backend/src`.
-
-After changing either:
+### When schema or queries change
 
 1. In `sanity-studio`, run `npm run typegen`. This regenerates `backend/src/sanity.types.ts` and copies it to `frontend/src/sanity.types.ts`. Don't edit those files by hand.
 2. Run `npm run typecheck` in `backend` and `npm run check` in `frontend` to find code that no longer matches the new types.
-3. Deploy the studio (`npm run deploy` in `sanity-studio`) if the hosted studio should get the schema change.
-
-Queries that return whole documents are typed with the schema types, e.g. `client.fetch<Match | null>(...)`. Only wrap a query in `defineQuery()` (from `groq`, which you'd need to install in `backend`) if its projection changes the shape. Typegen then generates a `<Name>QueryResult` type for it.
 
 ## FAQ
 

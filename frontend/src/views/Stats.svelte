@@ -1,1 +1,1 @@
-<h2>Stats</h2>
+<h1>Stats</h1>
