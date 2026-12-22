@@ -1,0 +1,72 @@
+import 'dotenv/config'
+import { createClient } from '@sanity/client'
+import type { Match, User } from './sanity.types.ts'
+import { requireEnv } from './utils.ts'
+
+export const client = createClient({
+  projectId: requireEnv('SANITY_PROJECT_ID'),
+  dataset: requireEnv('SANITY_DATASET'),
+  useCdn: false,
+  apiVersion: '2026-12-22',
+  token: process.env.SANITY_SECRET_TOKEN
+})
+
+// Documents as we create them; Sanity adds _id, _rev and the timestamps
+type SystemFields = '_id' | '_rev' | '_createdAt' | '_updatedAt'
+export type NewUser = Omit<User, SystemFields>
+export type NewMatch = Omit<Match, SystemFields>
+
+// https://www.sanity.io/docs/query-cheat-sheet
+// These queries return whole documents, so they're typed with the schema types (User, Match).
+// Only wrap a query in defineQuery (from groq) if its projection changes the shape; `npm run typegen` then generates its result type.
+const userByIdQuery = '*[_type == "user" && _id == $id][0]'
+const userByEmailQuery = '*[_type == "user" && email == $email][0]'
+const matchesForUserQuery = '*[_type == "match" && $userId in players[]._ref]'
+const matchByIdQuery = '*[_type == "match" && _id == $id][0]'
+const matchBySlugQuery = '*[_type == "match" && slug.current == $slug][0]'
+
+export const getUser = async (options: { _id?: string; email?: string }) => {
+  const { email, _id } = options
+  if (_id) {
+    return client.fetch<User | null>(userByIdQuery, { id: _id })
+  } else if (email) {
+    return client.fetch<User | null>(userByEmailQuery, { email })
+  }
+  return null
+}
+
+export const createUser = async (user: NewUser) => {
+  return client.create(user)
+}
+
+export const getMatches = async (options: { userId: string }) => {
+  const { userId } = options
+  return client.fetch<Match[]>(matchesForUserQuery, { userId })
+}
+
+export const getMatch = async (options: { _id?: string; slug?: string }) => {
+  const { slug, _id } = options
+  if (_id) {
+    return client.fetch<Match | null>(matchByIdQuery, { id: _id })
+  } else if (slug) {
+    return client.fetch<Match | null>(matchBySlugQuery, { slug })
+  }
+  return null
+}
+
+export const createMatch = async (match: NewMatch) => {
+  return client.create(match)
+}
+
+export const joinMatch = async (matchId: string, userId: string) => {
+  return client.patch(matchId)
+    .setIfMissing({ players: [] })
+    .append('players', [{ _type: 'reference', _ref: userId, _key: userId }])
+    .commit<Match>()
+}
+
+export const leaveMatch = async (matchId: string, userId: string) => {
+  return client.patch(matchId)
+    .unset([`players[_ref == "${userId}"]`])
+    .commit<Match>()
+}

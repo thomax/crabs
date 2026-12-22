@@ -1,17 +1,19 @@
 {
 	"name": "crabs-server",
 	"version": "1.0.0",
-	"main": "server.js",
+	"main": "server.ts",
 	"type": "module",
 	"scripts": {
-		"start": "node server.js",
-		"dev": "node --watch server.js"
+		"start": "node server.ts",
+		"dev": "node --watch server.ts",
+		"typecheck": "tsc"
 	},
 	"author": "",
 	"license": "ISC",
 	"description": "",
 	"dependencies": {
 		"@sanity/client": "^8.18.0",
+		"@sanity/uuid": "^3.0.3",
 		"cors": "^2.8.6",
 		"dotenv": "^18.0.10",
 		"express": "^5.3.0",
@@ -20,6 +22,15 @@
 		"passport-google-oauth20": "^2.0.0"
 	},
 	"engines": {
-		"node": ">=22.12.0"
+		"node": ">=22.18.0"
+	},
+	"devDependencies": {
+		"@types/cors": "^2.8.19",
+		"@types/express": "^5.0.6",
+		"@types/express-session": "^1.19.0",
+		"@types/node": "^22.20.8",
+		"@types/passport": "^1.0.17",
+		"@types/passport-google-oauth20": "^2.0.17",
+		"typescript": "^7.1.2"
 	}
 }
