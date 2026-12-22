@@ -27,10 +27,10 @@
 		{/if}
 	</nav>
 
-	<div>
+	<main>
 		<!-- Cast: the library types `component` as taking no props; Route passes the :matchSlug param as a prop -->
 		<Route path="/matches/:matchSlug" component={Match as Component} />
 		<Route path="/profile" component={Profile} />
 		<Route path="/" component={Index} />
-	</div>
+	</main>
 </Router>

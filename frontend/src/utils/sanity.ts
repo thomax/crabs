@@ -30,6 +30,26 @@ export const fetchMatch = async (matchSlug: string): Promise<Match | null> => {
 	return null
 }
 
+// Live updates for one match over Server-Sent Events. onMatch gets the current match right away,
+// then again on every change (null if it was deleted). onFail runs if the server refuses the stream
+// (not found, not logged in); dropped connections reconnect on their own.
+// Returns a function that closes the stream.
+export const subscribeToMatch = (
+	matchSlug: string,
+	onMatch: (match: Match | null) => void,
+	onFail: () => void
+) => {
+	const events = new EventSource(serverOrigin + `/matches/${matchSlug}/stream`, { withCredentials: true })
+	events.onmessage = event => onMatch(JSON.parse(event.data))
+	events.onerror = () => {
+		// CLOSED means the browser gave up (a non-stream response such as 404); otherwise it is retrying
+		if (events.readyState === EventSource.CLOSED) {
+			onFail()
+		}
+	}
+	return () => events.close()
+}
+
 export const fetchMatches = async () => {
 	try {
 		const response = await fetch(serverOrigin + '/matches/', { credentials: 'include' })

@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { currentMatch } from '../stores/data'
-	import { fetchMatch } from '../utils/sanity'
+	import { subscribeToMatch } from '../utils/sanity'
+
+	import Lobby from '../components/game-states/Lobby.svelte'
+	import Active from '../components/game-states/Active.svelte'
+	import Finished from '../components/game-states/Finished.svelte'
 
 	const {
 		matchSlug,
@@ -8,22 +12,26 @@
 		matchSlug: string
 	} = $props()
 
-	let isLoading = $state(false)
+	let isLoading = $state(true)
 
-	const ensureMatch = async () => {
-		if (!$currentMatch) {
-			isLoading = true
-			console.log('Fetching match with slug:', matchSlug)
-			const match = await fetchMatch(matchSlug)
-			if (match) {
-				$currentMatch = match
-			}
-			isLoading = false
-		}
-	}
+	let gameState = $derived<string | undefined>($currentMatch?.state)
+	let gameStateActive = $derived<string | undefined>(
+		$currentMatch?.state === 'active' ? $currentMatch?.activeState : undefined
+	)
 
+	// The stream sends the current match first, then every change; reopened when matchSlug changes
 	$effect(() => {
-		ensureMatch()
+		isLoading = true
+		return subscribeToMatch(
+			matchSlug,
+			match => {
+				$currentMatch = match
+				isLoading = false
+			},
+			() => {
+				isLoading = false
+			}
+		)
 	})
 </script>
 
@@ -31,7 +39,13 @@
 	<div>Loading match...</div>
 {:else if $currentMatch && $currentMatch.slug.current === matchSlug}
 	<h1>Match [{matchSlug}]</h1>
-	<div>Let's play!!!</div>
+	{#if gameState === 'lobby'}
+		<Lobby />
+	{:else if gameState === 'active'}
+		<Active />
+	{:else if gameState === 'finished'}
+		<Finished />
+	{/if}
 {:else}
 	<h1>404</h1>
 	<div>No match by slug: {matchSlug}</div>

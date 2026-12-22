@@ -54,6 +54,22 @@ export const getMatch = async (options: { _id?: string; slug?: string }) => {
 	return null
 }
 
+// Calls onChange with the latest match each time it changes, or with null if it is deleted.
+// Filtering on _id (not slug) keeps Studio drafts (drafts.<id>) out of the stream.
+// Returns a function that stops listening.
+export const listenToMatch = (matchId: string, onChange: (match: Match | null) => void) => {
+	const subscription = client
+		.listen<Match>('*[_type == "match" && _id == $id]', { id: matchId }, { includeResult: true, visibility: 'query' })
+		.subscribe({
+			next: event => {
+				if (event.type !== 'mutation') return
+				onChange(event.transition === 'disappear' ? null : (event.result ?? null))
+			},
+			error: error => console.error('Match listener error', error),
+		})
+	return () => subscription.unsubscribe()
+}
+
 export const createMatch = async (match: NewMatch) => {
 	return client.create(match)
 }

@@ -7,7 +7,16 @@ import session from 'express-session'
 import cors from 'cors'
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20'
 import { oauthToSanity, generateSlug, requireEnv, errorMessage } from './src/utils.ts'
-import { createUser, getUser, getMatch, getMatches, joinMatch, leaveMatch, createMatch } from './src/sanity.ts'
+import {
+	createUser,
+	getUser,
+	getMatch,
+	getMatches,
+	joinMatch,
+	leaveMatch,
+	createMatch,
+	listenToMatch,
+} from './src/sanity.ts'
 import type { NewMatch } from './src/sanity.ts'
 import type { User as SanityUser } from './src/sanity.types.ts'
 
@@ -129,6 +138,41 @@ app.get('/matches/:matchId', async (req, res) => {
 	} catch (error) {
 		return res.status(500).json({ error: errorMessage(error) })
 	}
+})
+
+// Stream a match as Server-Sent Events: the current match first, then every change to it.
+// Each message's data is the whole match as JSON, or null if it was deleted.
+app.get('/matches/:matchSlug/stream', async (req, res) => {
+	const user = getAuthorizedUser(req)
+	if (!user) {
+		return res.status(401).json({ error: 'Unauthorized' })
+	}
+	const { matchSlug } = req.params
+	let match
+	try {
+		match = await getMatch({ slug: matchSlug })
+	} catch (error) {
+		return res.status(500).json({ error: errorMessage(error) })
+	}
+	if (!match) {
+		return res.status(404).json({ error: 'Match not found' })
+	}
+
+	res.writeHead(200, {
+		'Content-Type': 'text/event-stream',
+		'Cache-Control': 'no-cache',
+		Connection: 'keep-alive',
+	})
+	const send = (data: unknown) => res.write(`data: ${JSON.stringify(data)}\n\n`)
+	send(match)
+
+	const stopListening = listenToMatch(match._id, send)
+	// A comment line every 25s keeps proxies and the browser from closing an idle connection
+	const heartbeat = setInterval(() => res.write(': ping\n\n'), 25_000)
+	req.on('close', () => {
+		clearInterval(heartbeat)
+		stopListening()
+	})
 })
 
 // Create match endpoint
