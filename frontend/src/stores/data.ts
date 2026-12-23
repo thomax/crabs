@@ -7,13 +7,17 @@ export const currentUser = writable<User | null>(null)
 export const currentMatch = writable<Match | null>(null)
 export const allMatches = writable<Match[]>([])
 
+export const refreshMatches = async () => {
+	const matches: Match[] = (await fetchMatches()) ?? []
+	allMatches.set(matches)
+	currentMatch.set(matches.find(match => match.state !== 'finished') ?? null)
+}
+
 // Called once when App.svelte mounts
 export const initData = async () => {
 	const userData = await fetchAuthenticatedUser()
 	currentUser.set(userData)
 	if (userData) {
-		const matches: Match[] = (await fetchMatches()) ?? []
-		allMatches.set(matches)
-		currentMatch.set(matches.find(match => match.state !== 'finished') ?? null)
+		await refreshMatches()
 	}
 }

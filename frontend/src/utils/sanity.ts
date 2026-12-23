@@ -107,3 +107,20 @@ export const joinMatch = async (matchId: string): Promise<Match | null> => {
 	}
 	return null
 }
+
+export const leaveMatch = async (matchId: string): Promise<Match | null> => {
+	try {
+		const response = await fetch(serverOrigin + `/matches/${matchId}/leave`, {
+			method: 'POST',
+			credentials: 'include',
+		})
+		if (response.ok) {
+			return await response.json()
+		} else {
+			console.log('Failed to leave match')
+		}
+	} catch (err) {
+		console.error('Error leaving match', err)
+	}
+	return null
+}

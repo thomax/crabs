@@ -1,11 +1,17 @@
 <script lang="ts">
 	import { navigate } from 'svelte-tiny-router'
-	import { currentMatch, currentUser } from '../stores/data'
+	import { onMount } from 'svelte'
+	import { currentMatch, currentUser, refreshMatches } from '../stores/data'
 	import { startNewMatch, joinMatch } from '../utils/sanity'
 	import type { Match } from '../sanity.types'
 
 	let matchSlug = $state<string | null>(null)
 	let errorMessage = $state<string | null>(null)
+
+	// The route component mounts on every visit to "/", so this refreshes whenever we navigate here
+	onMount(() => {
+		if ($currentUser) refreshMatches()
+	})
 
 	const handleStartNewMatch = async () => {
 		const match = await startNewMatch()
@@ -18,7 +24,6 @@
 	}
 
 	const handleJoinMatch = async () => {
-		console.log('Joining match with ID:', matchSlug)
 		if (!matchSlug) return
 		const match = (await joinMatch(matchSlug)) as Match | null
 		if (!match) {
