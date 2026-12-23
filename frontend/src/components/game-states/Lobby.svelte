@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { navigate } from 'svelte-tiny-router'
-	import { currentUser, currentMatch } from '../../stores/data'
+	import { currentUser } from '../../stores/data'
 	import type { User, Match } from '../../sanity.types'
-	import { fetchUsers, leaveMatch, changeGameState } from '../../utils/sanity'
+	import { fetchUsers, leaveMatch, updateGameState } from '../../utils/sanity'
 
 	const {
 		match,
@@ -18,7 +18,7 @@
 	}
 
 	const handleBeginMatch = async () => {
-		await changeGameState(match._id, 'active')
+		await updateGameState(match._id, 'active', 'sim')
 	}
 
 	const handleLeaveMatch = async () => {

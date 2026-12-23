@@ -2,6 +2,7 @@ import 'dotenv/config'
 import { createClient } from '@sanity/client'
 import type { Match, User } from './sanity.types.ts'
 import { requireEnv } from './utils.ts'
+import { matchStates } from './constants.ts'
 
 export const client = createClient({
 	projectId: requireEnv('SANITY_PROJECT_ID'),
@@ -82,7 +83,7 @@ export const joinMatch = async (matchIdentifier: string, userId: string) => {
 		throw new Error('Unknown match')
 	}
 	// Match must be in lobby state to join
-	if (match.state !== 'lobby') {
+	if (match.state !== matchStates.LOBBY) {
 		throw new Error('Match is not in the lobby state')
 	}
 
@@ -107,6 +108,7 @@ export const leaveMatch = async (matchId: string, userId: string) => {
 
 export const changeGameState = async (matchId: string, state: string, activeState: string | undefined) => {
 	const fields: any = { state: state }
+	// only the match.state === 'active' may set an activeState
 	if (state === 'active') {
 		fields['activeState'] = activeState
 	} else {

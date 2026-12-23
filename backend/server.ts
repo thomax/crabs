@@ -19,6 +19,7 @@ import {
 	fetchUsersByIds,
 	changeGameState,
 } from './src/sanity.ts'
+import { matchStates, activeStates } from './src/constants.ts'
 import type { NewMatch } from './src/sanity.ts'
 import type { User as SanityUser } from './src/sanity.types.ts'
 
@@ -186,7 +187,7 @@ app.post('/matches', async (req, res) => {
 				_type: 'slug',
 				current: generateSlug(),
 			},
-			state: 'lobby',
+			state: matchStates.LOBBY,
 		}
 		const createdMatch = await createMatch(match)
 		await joinMatch(createdMatch._id, user._id)

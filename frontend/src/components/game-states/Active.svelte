@@ -11,16 +11,18 @@
 		match: Match
 	} = $props()
 
-	let gameStateActive = $derived<string | undefined>(match.state === 'active' ? match.activeState : undefined)
+	let matchActiveState = $derived<string | undefined>(match.state === 'active' ? match.activeState : undefined)
 </script>
 
 <div>
-	{#if gameStateActive === 'sim'}
+	{#if matchActiveState === 'sim'}
 		<ActiveSim {match} />
-	{:else if gameStateActive === 'pick'}
+	{:else if matchActiveState === 'pick'}
 		<ActivePick {match} />
-	{:else if gameStateActive === 'play'}
+	{:else if matchActiveState === 'play'}
 		<ActivePlay {match} />
+	{:else}
+		<p>Unknown active state: {matchActiveState}</p>
 	{/if}
 	<pre>{JSON.stringify(match, null, 2)}</pre>
 </div>

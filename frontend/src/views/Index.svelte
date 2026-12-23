@@ -4,6 +4,7 @@
 	import { currentMatch, currentUser, refreshMatches } from '../stores/data'
 	import { startNewMatch, joinMatch } from '../utils/sanity'
 	import type { Match } from '../sanity.types'
+	import { matchStates } from '../utils/constants'
 
 	let matchSlug = $state<string | null>(null)
 	let errorMessage = $state<string | null>(null)
@@ -38,7 +39,7 @@
 
 <h1>Welcome to crabs 🦀</h1>
 {#if $currentUser}
-	{#if $currentMatch && ['lobby', 'active'].includes($currentMatch.state)}
+	{#if $currentMatch && $currentMatch.state !== matchStates.FINISHED}
 		<div>
 			Current match: <a href={'/matches/' + $currentMatch.slug.current}>{$currentMatch.slug.current}</a>
 			[{$currentMatch.state}]
