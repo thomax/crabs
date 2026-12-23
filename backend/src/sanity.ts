@@ -105,6 +105,16 @@ export const leaveMatch = async (matchId: string, userId: string) => {
 		.commit<Match>()
 }
 
+export const changeGameState = async (matchId: string, state: string, activeState: string | undefined) => {
+	const fields: any = { state: state }
+	if (state === 'active') {
+		fields['activeState'] = activeState
+	} else {
+		delete fields['activeState']
+	}
+	return client.patch(matchId).set(fields).commit<Match>()
+}
+
 export const fetchUsersByIds = async (ids: string[]) => {
 	return client.fetch<User[]>(usersByIdsQuery, { ids })
 }

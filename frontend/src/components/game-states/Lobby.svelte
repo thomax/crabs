@@ -2,7 +2,7 @@
 	import { navigate } from 'svelte-tiny-router'
 	import { currentUser, currentMatch } from '../../stores/data'
 	import type { User } from '../../sanity.types'
-	import { fetchUsers, leaveMatch } from '../../utils/sanity'
+	import { fetchUsers, leaveMatch, changeGameState } from '../../utils/sanity'
 
 	let users: User[] = $state([])
 
@@ -12,7 +12,8 @@
 	}
 
 	const handleBeginMatch = async () => {
-		// Logic to begin the match goes here
+		if (!$currentMatch) return
+		await changeGameState($currentMatch._id, 'active')
 	}
 
 	const handleLeaveMatch = async () => {

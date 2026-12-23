@@ -124,3 +124,24 @@ export const leaveMatch = async (matchId: string): Promise<Match | null> => {
 	}
 	return null
 }
+
+export const changeGameState = async (matchId: string, newState: string): Promise<Match | null> => {
+	try {
+		const response = await fetch(serverOrigin + `/matches/${matchId}/state`, {
+			method: 'POST',
+			credentials: 'include',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({ state: newState }),
+		})
+		if (response.ok) {
+			return await response.json()
+		} else {
+			console.log('Failed to change game state')
+		}
+	} catch (err) {
+		console.error('Error changing game state', err)
+	}
+	return null
+}

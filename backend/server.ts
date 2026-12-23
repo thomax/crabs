@@ -17,6 +17,7 @@ import {
 	createMatch,
 	listenToMatch,
 	fetchUsersByIds,
+	changeGameState,
 } from './src/sanity.ts'
 import type { NewMatch } from './src/sanity.ts'
 import type { User as SanityUser } from './src/sanity.types.ts'
@@ -39,6 +40,7 @@ const corsOptions = {
 const app = express()
 // Middleware
 app.use(express.static('public'))
+app.use(express.json())
 app.use(session({ secret: requireEnv('SESSION_SECRET'), resave: false, saveUninitialized: true }))
 app.use(passport.initialize())
 app.use(passport.session())
@@ -218,6 +220,21 @@ app.post('/matches/:matchId/leave', async (req, res) => {
 	const { matchId } = req.params
 	try {
 		const match = await leaveMatch(matchId, user._id)
+		return res.json(match)
+	} catch (error) {
+		return res.status(500).json({ error: errorMessage(error) })
+	}
+})
+
+app.post('/matches/:matchId/state', async (req, res) => {
+	const user = getAuthorizedUser(req)
+	if (!user) {
+		return res.status(401).json({ error: 'Unauthorized' })
+	}
+	const { matchId } = req.params
+	const { state } = req.body
+	try {
+		const match = await changeGameState(matchId, state, undefined)
 		return res.json(match)
 	} catch (error) {
 		return res.status(500).json({ error: errorMessage(error) })
