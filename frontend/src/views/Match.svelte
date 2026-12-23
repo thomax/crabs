@@ -40,11 +40,11 @@
 {:else if $currentMatch && $currentMatch.slug.current === matchSlug}
 	<h1>Match [{matchSlug}]</h1>
 	{#if gameState === 'lobby'}
-		<Lobby />
+		<Lobby match={$currentMatch} />
 	{:else if gameState === 'active'}
-		<Active />
+		<Active match={$currentMatch} />
 	{:else if gameState === 'finished'}
-		<Finished />
+		<Finished match={$currentMatch} />
 	{/if}
 {:else}
 	<h1>404</h1>

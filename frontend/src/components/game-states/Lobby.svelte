@@ -1,24 +1,28 @@
 <script lang="ts">
 	import { navigate } from 'svelte-tiny-router'
 	import { currentUser, currentMatch } from '../../stores/data'
-	import type { User } from '../../sanity.types'
+	import type { User, Match } from '../../sanity.types'
 	import { fetchUsers, leaveMatch, changeGameState } from '../../utils/sanity'
+
+	const {
+		match,
+	}: {
+		match: Match
+	} = $props()
 
 	let users: User[] = $state([])
 
 	const fetchPlayers = async () => {
-		const ids = $currentMatch?.players?.map(player => player._ref) || []
+		const ids = match.players?.map(player => player._ref) || []
 		users = await fetchUsers(ids)
 	}
 
 	const handleBeginMatch = async () => {
-		if (!$currentMatch) return
-		await changeGameState($currentMatch._id, 'active')
+		await changeGameState(match._id, 'active')
 	}
 
 	const handleLeaveMatch = async () => {
-		if (!$currentMatch) return
-		await leaveMatch($currentMatch._id)
+		await leaveMatch(match._id)
 		navigate('/')
 	}
 
