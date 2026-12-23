@@ -45,11 +45,12 @@
 		</div>
 	{:else}
 		<div>
-			<button type="button" class="btn btn-info" onclick={handleStartNewMatch}>Start New Match</button>
+			<button type="button" class="new-match-button" onclick={handleStartNewMatch}>Start New Match</button>
 		</div>
+		<div class="my-4">OR?!?</div>
 		<div>
-			<input type="text" placeholder="Enter match ID" class="form-control" bind:value={matchSlug} />
-			<button type="button" class="btn btn-info" onclick={handleJoinMatch}>Join Match</button>
+			<input type="text" placeholder="Enter match ID" class="form-control my-2" bind:value={matchSlug} />
+			<button type="button" class="join-match-button" onclick={handleJoinMatch}>Join Match</button>
 			{#if errorMessage}
 				<div class="text-danger">{errorMessage}</div>
 			{/if}
@@ -58,3 +59,15 @@
 {:else}
 	Log in to join or start a match.
 {/if}
+
+<style>
+	.new-match-button {
+		padding: 0.5rem 1rem;
+		font-size: 3rem;
+	}
+
+	.join-match-button {
+		padding: 0.5rem 1rem;
+		font-size: 3rem;
+	}
+</style>
