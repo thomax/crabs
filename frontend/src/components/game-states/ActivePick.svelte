@@ -11,7 +11,6 @@
 
 <div>
 	<h2>Active: Pick</h2>
-	<pre>{JSON.stringify(match, null, 2)}</pre>
 </div>
 
 <style>
