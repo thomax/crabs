@@ -24,6 +24,7 @@ const userByEmailQuery = '*[_type == "user" && email == $email][0]'
 const matchesForUserQuery = '*[_type == "match" && $userId in players[]._ref]'
 const matchByIdQuery = '*[_type == "match" && _id == $id][0]'
 const matchBySlugQuery = '*[_type == "match" && slug.current == $slug][0]'
+const usersByIdsQuery = '*[_type == "user" && _id in $ids]'
 
 export const getUser = async (options: { _id?: string; email?: string }) => {
 	const { email, _id } = options
@@ -102,4 +103,8 @@ export const leaveMatch = async (matchId: string, userId: string) => {
 		.patch(matchId)
 		.unset([`players[_ref == "${userId}"]`])
 		.commit<Match>()
+}
+
+export const fetchUsersByIds = async (ids: string[]) => {
+	return client.fetch<User[]>(usersByIdsQuery, { ids })
 }

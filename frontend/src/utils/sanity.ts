@@ -2,7 +2,7 @@ import type { Match } from '../sanity.types'
 
 const serverOrigin = 'http://localhost:3000'
 
-export const fetchUser = async () => {
+export const fetchAuthenticatedUser = async () => {
 	try {
 		const response = await fetch(serverOrigin + '/auth/user', { credentials: 'include' })
 		if (response.ok) {
@@ -12,6 +12,20 @@ export const fetchUser = async () => {
 		}
 	} catch (err) {
 		console.error('Error fetching user data', err)
+	}
+	return null
+}
+
+export const fetchUsers = async (ids: string[]) => {
+	try {
+		const response = await fetch(serverOrigin + `/users?ids=${ids.join(',')}`, { credentials: 'include' })
+		if (response.ok) {
+			return await response.json()
+		} else {
+			console.log('Failed to fetch users')
+		}
+	} catch (err) {
+		console.error('Error fetching users', err)
 	}
 	return null
 }
@@ -34,11 +48,7 @@ export const fetchMatch = async (matchSlug: string): Promise<Match | null> => {
 // then again on every change (null if it was deleted). onFail runs if the server refuses the stream
 // (not found, not logged in); dropped connections reconnect on their own.
 // Returns a function that closes the stream.
-export const subscribeToMatch = (
-	matchSlug: string,
-	onMatch: (match: Match | null) => void,
-	onFail: () => void
-) => {
+export const subscribeToMatch = (matchSlug: string, onMatch: (match: Match | null) => void, onFail: () => void) => {
 	const events = new EventSource(serverOrigin + `/matches/${matchSlug}/stream`, { withCredentials: true })
 	events.onmessage = event => onMatch(JSON.parse(event.data))
 	events.onerror = () => {

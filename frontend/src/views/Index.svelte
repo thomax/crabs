@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { navigate } from 'svelte-tiny-router'
-	import { currentMatch } from '../stores/data'
+	import { currentMatch, currentUser } from '../stores/data'
 	import { startNewMatch, joinMatch } from '../utils/sanity'
 	import type { Match } from '../sanity.types'
 
@@ -32,20 +32,24 @@
 </script>
 
 <h1>Welcome to crabs 🦀</h1>
-{#if $currentMatch && ['lobby', 'active'].includes($currentMatch.state)}
-	<div>
-		Current match: <a href={'/matches/' + $currentMatch.slug.current}>{$currentMatch.slug.current}</a>
-		[{$currentMatch.state}]
-	</div>
+{#if $currentUser}
+	{#if $currentMatch && ['lobby', 'active'].includes($currentMatch.state)}
+		<div>
+			Current match: <a href={'/matches/' + $currentMatch.slug.current}>{$currentMatch.slug.current}</a>
+			[{$currentMatch.state}]
+		</div>
+	{:else}
+		<div>
+			<button type="button" class="btn btn-info" onclick={handleStartNewMatch}>Start New Match</button>
+		</div>
+		<div>
+			<input type="text" placeholder="Enter match ID" class="form-control" bind:value={matchSlug} />
+			<button type="button" class="btn btn-info" onclick={handleJoinMatch}>Join Match</button>
+			{#if errorMessage}
+				<div class="text-danger">{errorMessage}</div>
+			{/if}
+		</div>
+	{/if}
 {:else}
-	<div>
-		<button type="button" class="btn btn-info" onclick={handleStartNewMatch}>Start New Match</button>
-	</div>
-	<div>
-		<input type="text" placeholder="Enter match ID" class="form-control" bind:value={matchSlug} />
-		<button type="button" class="btn btn-info" onclick={handleJoinMatch}>Join Match</button>
-		{#if errorMessage}
-			<div class="text-danger">{errorMessage}</div>
-		{/if}
-	</div>
+	Log in to join or start a match.
 {/if}

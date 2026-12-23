@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store'
-import { fetchUser, fetchMatches } from '../utils/sanity'
+import { fetchAuthenticatedUser, fetchMatches } from '../utils/sanity'
 import type { Match, User } from '../sanity.types'
 
 // Store which components can subscribe to ($currentUser, $currentMatch, $allMatches)
@@ -9,7 +9,7 @@ export const allMatches = writable<Match[]>([])
 
 // Called once when App.svelte mounts
 export const initData = async () => {
-	const userData = await fetchUser()
+	const userData = await fetchAuthenticatedUser()
 	currentUser.set(userData)
 	if (userData) {
 		const matches: Match[] = (await fetchMatches()) ?? []

@@ -16,6 +16,7 @@ import {
 	leaveMatch,
 	createMatch,
 	listenToMatch,
+	fetchUsersByIds,
 } from './src/sanity.ts'
 import type { NewMatch } from './src/sanity.ts'
 import type { User as SanityUser } from './src/sanity.types.ts'
@@ -100,11 +101,6 @@ app.get('/auth/user', (req, res) => {
 	} else {
 		return res.status(401).json({ error: 'Unauthorized' })
 	}
-})
-
-// Test endpoint
-app.get('/', (req, res) => {
-	return res.send('Hello World!')
 })
 
 // Get all matches for user
@@ -228,6 +224,25 @@ app.post('/matches/:matchId/leave', async (req, res) => {
 	}
 })
 
+// Fetch users by ids
+app.get('/users', async (req, res) => {
+	const user = getAuthorizedUser(req)
+	if (!user) {
+		return res.status(401).json({ error: 'Unauthorized' })
+	}
+	const ids = (req.query.ids as string)?.split(',') || []
+	try {
+		if (ids.length === 0) {
+			// If no IDs are provided, return an empty array
+			return res.json([])
+		}
+		const users = await fetchUsersByIds(ids)
+		return res.json(users)
+	} catch (error) {
+		return res.status(500).json({ error: errorMessage(error) })
+	}
+})
+
 app.listen(serverPort, () => {
-	console.log(`Example app listening on port ${serverPort}`)
+	console.log(`Server listening on ${serverOrigin}`)
 })

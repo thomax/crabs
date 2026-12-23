@@ -55,6 +55,7 @@ export type User = {
 	name?: string
 	givenName?: string
 	familyName?: string
+	teamName?: string
 	imageUrl?: string
 	email?: string
 	isEmailVerified?: boolean
