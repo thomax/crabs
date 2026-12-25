@@ -19,7 +19,7 @@ import {
 	fetchUsersByIds,
 	changeGameState,
 } from './src/sanity.ts'
-import { matchStates, activeStates } from './src/constants.ts'
+import { matchStates, matchPhases } from './src/constants.ts'
 import type { NewMatch } from './src/sanity.ts'
 import type { User as SanityUser } from './src/sanity.types.ts'
 

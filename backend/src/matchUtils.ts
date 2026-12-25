@@ -1,25 +1,25 @@
 import type { Match } from './sanity.types.ts'
-import { matchStates, activeStates } from './constants.ts'
+import { matchStates, matchPhases } from './constants.ts'
 
 // match.state changes from 'lobby' -> 'active' -> 'finished'
 export const nextMatchState = (match: Match): Record<string, string | undefined> => {
-	const { state, activeState } = match
+	const { state, phase } = match
 	switch (state) {
 		case matchStates.LOBBY:
-			return { state: matchStates.ACTIVE, activeState: activeStates.SIM }
+			return { state: matchStates.ACTIVE, phase: matchPhases.SIM }
 		case matchStates.ACTIVE:
 			// The game loop cycles through 'sim' -> 'pick' -> 'play'
-			switch (activeState) {
-				case activeStates.SIM:
-					return { state: matchStates.ACTIVE, activeState: activeStates.PICK }
-				case activeStates.PICK:
-					return { state: matchStates.ACTIVE, activeState: activeStates.PLAY }
-				case activeStates.PLAY:
-					return { state: matchStates.ACTIVE, activeState: activeStates.SIM }
+			switch (phase) {
+				case matchPhases.SIM:
+					return { state: matchStates.ACTIVE, phase: matchPhases.PICK }
+				case matchPhases.PICK:
+					return { state: matchStates.ACTIVE, phase: matchPhases.PLAY }
+				case matchPhases.PLAY:
+					return { state: matchStates.ACTIVE, phase: matchPhases.SIM }
 					break
 			}
 		case matchStates.FINISHED:
 			// stuck in finished state until manually reset
-			return { state: matchStates.FINISHED, activeState: undefined }
+			return { state: matchStates.FINISHED, phase: undefined }
 	}
 }

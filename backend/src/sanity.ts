@@ -106,13 +106,13 @@ export const leaveMatch = async (matchId: string, userId: string) => {
 		.commit<Match>()
 }
 
-export const changeGameState = async (matchId: string, state: string, activeState: string | undefined) => {
+export const changeGameState = async (matchId: string, state: string, phase: string | undefined) => {
 	const fields: any = { state: state }
-	// only the match.state === 'active' may set an activeState
+	// only the match.state === 'active' may set a phase
 	if (state === 'active') {
-		fields['activeState'] = activeState
+		fields['phase'] = phase
 	} else {
-		delete fields['activeState']
+		delete fields['phase']
 	}
 	return client.patch(matchId).set(fields).commit<Match>()
 }

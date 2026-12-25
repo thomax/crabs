@@ -14,10 +14,4 @@
 </div>
 
 <style>
-	pre {
-		background-color: #eee;
-		padding: 0.5rem;
-		border-radius: 4px;
-		overflow-x: auto;
-	}
 </style>

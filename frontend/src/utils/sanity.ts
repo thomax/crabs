@@ -128,7 +128,7 @@ export const leaveMatch = async (matchId: string): Promise<Match | null> => {
 export const updateGameState = async (
 	matchId: string,
 	newState: string,
-	newActiveState: string | undefined
+	newPhase: string | undefined
 ): Promise<Match | null> => {
 	try {
 		const response = await fetch(serverOrigin + `/matches/${matchId}/state`, {
@@ -137,7 +137,7 @@ export const updateGameState = async (
 			headers: {
 				'Content-Type': 'application/json',
 			},
-			body: JSON.stringify({ state: newState, activeState: newActiveState }),
+			body: JSON.stringify({ state: newState, phase: newPhase }),
 		})
 		if (response.ok) {
 			return await response.json()

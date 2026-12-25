@@ -30,7 +30,7 @@ export type Match = {
 	_rev: string
 	slug: Slug
 	state: 'lobby' | 'active' | 'finished'
-	activeState?: 'sim' | 'pick' | 'play'
+	phase?: 'sim' | 'pick' | 'play'
 	players?: Array<
 		{
 			_key: string

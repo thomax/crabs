@@ -6,8 +6,8 @@ export const matchStates = {
 	FINISHED: 'finished',
 } as const satisfies Record<string, Match['state']>
 
-export const activeStates = {
+export const matchPhases = {
 	SIM: 'sim',
 	PICK: 'pick',
 	PLAY: 'play',
-} as const satisfies Record<string, NonNullable<Match['activeState']>>
+} as const satisfies Record<string, NonNullable<Match['phase']>>
