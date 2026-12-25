@@ -37,10 +37,10 @@ export const match = defineType({
 			validation: Rule => Rule.required(),
 		}),
 		defineField({
-			name: 'activeState',
-			title: 'Active State',
+			name: 'phase',
+			title: 'Phase',
 			type: 'string',
-			description: 'When game is active, this field represents the current active state.',
+			description: 'When game is active, this field represents the current phase of the game loop.',
 			options: {
 				list: ['sim', 'pick', 'play'],
 			},
@@ -52,6 +52,13 @@ export const match = defineType({
 			type: 'array',
 			of: [{ type: 'reference', to: { type: 'user' } }],
 			description: 'Users who have joined the match. This field is managed by a serverless function',
+			fieldset: 'match-state',
+		}),
+		defineField({
+			name: 'seed',
+			title: 'Seed',
+			type: 'string',
+			description: 'A random number used as the seed for the match.',
 			fieldset: 'match-state',
 		}),
 		defineField({
@@ -78,12 +85,12 @@ export const match = defineType({
 			slug: 'slug',
 			players: 'players',
 			state: 'state',
-			activeState: 'activeState',
+			phase: 'phase',
 		},
 		prepare(selection) {
-			const { slug, players, state, activeState } = selection
+			const { slug, players, state, phase } = selection
 			return {
-				title: `${slug.current} [${state}/${activeState || '-'}]`,
+				title: `${slug.current} [${state}/${phase || '-'}]`,
 				subtitle: `Players: ${players.length}`,
 			}
 		},

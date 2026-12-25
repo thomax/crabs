@@ -93,7 +93,7 @@
         },
         "optional": false
       },
-      "activeState": {
+      "phase": {
         "type": "objectAttribute",
         "value": {
           "type": "union",
