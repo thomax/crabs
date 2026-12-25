@@ -62,6 +62,21 @@ export const match = defineType({
 			fieldset: 'match-state',
 		}),
 		defineField({
+			name: 'worldState',
+			title: 'World state',
+			type: 'array',
+			of: [{ type: 'object' }],
+			description: 'The current terrain shape. Coordinates for all crabs. The water level.',
+			fieldset: 'match-state',
+		}),
+		defineField({
+			name: 'score',
+			title: 'Score',
+			type: 'array',
+			of: [{ type: 'object' }],
+			description: 'Each player and their corresponding score.',
+		}),
+		defineField({
 			name: 'startedAt',
 			title: 'Started At',
 			type: 'datetime',
