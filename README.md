@@ -71,6 +71,19 @@ The size of the scene is 2560px × 1440px (landscape), but resizes to fit on the
 
 In order for a client to truthfully render the simulation, a snapshot of the world must be synced to the clients before each sim phase: The current terrain shape. Coordinates for all crabs. The water level.
 
+We use PixiJS for rendering match state on the clients. We use Rapier for game physics.
+
+## Configuration/options
+
+For varied gameplay, these parameters should be easily adjusted:
+
+- How fast the tide rises
+- Length of sim, pick and play phases
+- Rules for scoring
+- Change graphics for crabs, cards and scenery
+- Add sound
+- Introduce new event cards
+
 ## Event Cards
 
 ### Rush
