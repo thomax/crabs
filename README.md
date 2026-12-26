@@ -86,7 +86,7 @@ For varied gameplay, these parameters should be clearly defined and easily adjus
 - Add sound
 - Introduce new event cards
 
-## Event Cards
+## Event Cards, examples. The exact definitions stored in the dataset.
 
 ### Rush
 
@@ -97,18 +97,18 @@ Duration: From queuedAt until end of current sim phase.
 ### Bridge
 
 Target: Area on screen
-Effect: Add terrain, shaped 200px × 10px.
+Effect: Add terrain, in the defined shape.
 Duration: Permanent, i.w. the rest of the match.
 
 ### Bag of bricks
 
 Target: Point at the of the screen, somewhere on the x-axis
-Effect: A sprite representing a bag of bricks (shaped 40px × 40px) appears. All crabs it passes through on the way to ground, die. The bag the disappears.
+Effect: A sprite representing a bag of bricks appears. All crabs it passes through on the way to ground, die. The bag the disappears.
 Duration: It takes about 3 seconds to travel from top of screen to the ground (depending on distance)
 
 ### Glue
 
-Target: All crabs in 50px × 50px area
+Target: All crabs in area
 Effect: Half movement speed
 Duration: From queuedAt until end of current sim phase.
 
@@ -120,19 +120,19 @@ Duration: Instant, at queuedAt
 
 ### Dynamite
 
-Target: All crabs in 30px × 30px area
+Target: All crabs in area
 Effect: Explode and die.
 Duration: Instant, at queuedAt
 
 ### Spawn
 
-Target: All crabs in 30px × 30px area
+Target: All crabs in area
 Effect: Spawn a new crab (on the same team) for each crab in area
 Duration: Instant, at queuedAt
 
 ### Burrow
 
-Target: All crabs in 20px × 20px area
+Target: All crabs in area
 Effect: Gain the ability to move _through_ terrain, removing the terrain while doing so.
 Duration: From queuedAt until end of current sim phase.
 

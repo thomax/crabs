@@ -16,13 +16,25 @@
    - ✅sprites for crab, ship, background
 3. **`map` document type:**
    - ✅name, terrain PNG (opaque = terrain), initial water level, availability
-4. **Extend `eventCard`:** add `effect` (`speed`, `add-terrain`, `drop-object`, `impulse`, `kill`, `spawn`, `burrow`), effect params (`speedMultiplier`, `force`, `fallSpeed`, `removesTerrain`), a card `image` and an in-world `sprite`. A new event card is then just a new document that reuses an effect. Only a new effect needs code.
-5. **Fill in effect and params on the 8 eventCard documents.** Align Spawn's area: the README says 30×30, the dataset has 40×40.
-6. **Create `shared/`** for code used by both server and client (types, constants, sim):
-   - Use erasable-syntax TypeScript and import it by relative path. Node won't strip types under `node_modules`, and Vite needs `server.fs.allow: ['..']`.
-   - Install shared dependencies such as Rapier at the repo root.
-   - Move `matchStates`/`matchPhases` there and point the typegen output there, dropping the copy step. Run typegen and fix the type errors.
-7. **Serve everything from one origin.** The frontend uses relative URLs instead of the hardcoded `localhost:3000`, and Vite proxies `/auth`, `/matches` and `/users` in dev. Express serves `frontend/dist` with an SPA fallback. The public URL and OAuth callback come from env.
+4. **Extend `eventCard`:**
+
+- ✅add `effect` (`speed`, `add-terrain`, `drop-object`, `impulse`, `kill`, `spawn`, `burrow`), effect params (`speedMultiplier`, `force`, `fallSpeed`, `removesTerrain`), a card `image` and an in-world `sprite`. A new event card is then just a new document that reuses an effect. Only a new effect needs code.
+
+5.✅ **Fill in effect and params on the 8 eventCard documents.**
+
+6. **Create `backend/src/shared/`** for code used by both server and client (types, constants, sim). It's written once in the backend and synced to `frontend/src/shared/`:
+   - **Sync script:** runs from the frontend's `predev` and `prebuild`, and skips quietly when `../backend` isn't there.
+   - **Commit the copy**, as with `sanity.types.ts`, so a host that only checks out `frontend/` still builds.
+   - **Keep it fresh in dev:** run the sync in watch mode alongside `vite`, or point a dev-only Vite alias at `../backend/src/shared`.
+   - **Self-contained and browser-safe:** never import from the rest of the backend (no `express`, `@sanity/client`, `dotenv` or `node:*`). Imports stay inside the folder or go to packages both sides install.
+   - **Erasable TypeScript only** (no enums, namespaces or parameter properties), since Node runs it by stripping types. Imports use explicit `.ts` extensions, so the frontend tsconfig needs `allowImportingTsExtensions`.
+   - **Pin Rapier to the exact same version** in both `package.json` files (no `^`). Two Rapier versions can simulate differently.
+   - **Mark the copy as generated:** a header or folder README saying "generated, edit `backend/src/shared`".
+   - Move `matchStates`/`matchPhases` there and point the typegen output there, so the sync replaces typegen's own copy step. Run typegen and fix the type errors.
+7. **Separate origins from env.** Frontend and backend may run on different hosts:
+   - The frontend reads `VITE_SERVER_ORIGIN` instead of the hardcoded `localhost:3000`.
+   - The backend reads `FRONTEND_ORIGIN` (for CORS and the post-login redirect), plus `SERVER_ORIGIN` and `PORT`. The OAuth callback URL is built from `SERVER_ORIGIN`.
+   - In production, put both on subdomains of one domain, such as `app.` and `api.`. If they're on unrelated domains, the session cookie is third-party, Safari blocks it, and login fails on iPhones.
 
 ### 2. Temporary assets
 
@@ -97,7 +109,7 @@
 
 ### 8. Multiplayer on separate devices
 
-41. **Deploy:** run one long-running Node instance, since the phase loop is in memory and SSE needs long-lived connections. Serve over HTTPS and register the Google OAuth redirect URI. Set `cookie.secure` with `trust proxy`, and use a persistent session store (the default in-memory store logs everyone out on every restart). Also run `sanity deploy` so the config can be edited from anywhere.
+41. **Deploy:** the frontend can go on any static host, Vercel included. The backend needs one long-running Node instance (e.g. Render, Fly.io or Railway, not serverless), since the phase loop is in memory and SSE needs long-lived connections. Serve over HTTPS and register the Google OAuth redirect URI. Set `cookie.secure` with `trust proxy`, and use a persistent session store (the default in-memory store logs everyone out on every restart). Also run `sanity deploy` so the config can be edited from anywhere.
 42. **Mobile:** a full-viewport match layout (drop the dev margin and gold border on `body`), `touch-action: none` on the canvas, a "rotate to landscape" hint, and card UI that fits a phone.
 43. **Privacy:** `/users` returns full user documents, so any logged-in user can read other players' emails. Return only name and team name.
 44. **Playtest** on 2–4 devices and tune the config defaults until matches end in 5–10 rounds.
