@@ -22,15 +22,17 @@
 
 5.✅ **Fill in effect and params on the 8 eventCard documents.**
 
-6. **Create `backend/src/shared/`** for code used by both server and client (types, constants, sim). It's written once in the backend and synced to `frontend/src/shared/`:
-   - **Sync script:** runs from the frontend's `predev` and `prebuild`, and skips quietly when `../backend` isn't there.
-   - **Commit the copy**, as with `sanity.types.ts`, so a host that only checks out `frontend/` still builds.
-   - **Keep it fresh in dev:** run the sync in watch mode alongside `vite`, or point a dev-only Vite alias at `../backend/src/shared`.
-   - **Self-contained and browser-safe:** never import from the rest of the backend (no `express`, `@sanity/client`, `dotenv` or `node:*`). Imports stay inside the folder or go to packages both sides install.
-   - **Erasable TypeScript only** (no enums, namespaces or parameter properties), since Node runs it by stripping types. Imports use explicit `.ts` extensions, so the frontend tsconfig needs `allowImportingTsExtensions`.
-   - **Pin Rapier to the exact same version** in both `package.json` files (no `^`). Two Rapier versions can simulate differently.
-   - **Mark the copy as generated:** a header or folder README saying "generated, edit `backend/src/shared`".
-   - Move `matchStates`/`matchPhases` there and point the typegen output there, so the sync replaces typegen's own copy step. Run typegen and fix the type errors.
+6.✅ **Create `backend/src/shared/`** for code used by both server and client (types, constants, sim). It's written once in the backend and synced to `frontend/src/shared/`:
+
+- **Sync script:** runs from the frontend's `predev` and `prebuild`, and skips quietly when `../backend` isn't there.
+- **Commit the copy**, as with `sanity.types.ts`, so a host that only checks out `frontend/` still builds.
+- **Keep it fresh in dev:** run the sync in watch mode alongside `vite`, or point a dev-only Vite alias at `../backend/src/shared`.
+- **Self-contained and browser-safe:** never import from the rest of the backend (no `express`, `@sanity/client`, `dotenv` or `node:*`). Imports stay inside the folder or go to packages both sides install.
+- **Erasable TypeScript only** (no enums, namespaces or parameter properties), since Node runs it by stripping types. Imports use explicit `.ts` extensions, so the frontend tsconfig needs `allowImportingTsExtensions`.
+- **Pin Rapier to the exact same version** in both `package.json` files (no `^`). Two Rapier versions can simulate differently.
+- **Mark the copy as generated:** a header or folder README saying "generated, edit `backend/src/shared`".
+- Move `matchStates`/`matchPhases` there and point the typegen output there, so the sync replaces typegen's own copy step. Run typegen and fix the type errors.
+
 7. **Separate origins from env.** Frontend and backend may run on different hosts:
    - The frontend reads `VITE_SERVER_ORIGIN` instead of the hardcoded `localhost:3000`.
    - The backend reads `FRONTEND_ORIGIN` (for CORS and the post-login redirect), plus `SERVER_ORIGIN` and `PORT`. The OAuth callback URL is built from `SERVER_ORIGIN`.

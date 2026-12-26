@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { currentMatch } from '../stores/data'
 	import { subscribeToMatch } from '../utils/sanity'
-	import { matchStates } from '../utils/constants'
+	import { matchStates } from '../shared/constants'
 
 	import Lobby from '../components/game-states/Lobby.svelte'
 	import Active from '../components/game-states/Active.svelte'

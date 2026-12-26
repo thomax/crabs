@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store'
 import { fetchAuthenticatedUser, fetchMatches } from '../utils/sanity'
-import type { Match, User } from '../sanity.types'
+import type { Match, User } from '../shared/sanity.types'
 
 // Store which components can subscribe to ($currentUser, $currentMatch, $allMatches)
 export const currentUser = writable<User | null>(null)

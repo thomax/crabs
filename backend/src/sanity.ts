@@ -1,8 +1,8 @@
 import 'dotenv/config'
 import { createClient } from '@sanity/client'
-import type { Match, User } from './sanity.types.ts'
+import type { Match, User } from './shared/sanity.types.ts'
 import { requireEnv } from './utils.ts'
-import { matchStates } from './constants.ts'
+import { matchStates } from './shared/constants.ts'
 
 export const client = createClient({
 	projectId: requireEnv('SANITY_PROJECT_ID'),
@@ -22,7 +22,7 @@ export type NewMatch = Omit<Match, SystemFields>
 // Only wrap a query in defineQuery (from groq) if its projection changes the shape; `npm run typegen` then generates its result type.
 const userByIdQuery = '*[_type == "user" && _id == $id][0]'
 const userByEmailQuery = '*[_type == "user" && email == $email][0]'
-const matchesForUserQuery = '*[_type == "match" && $userId in players[]._ref]'
+const matchesForUserQuery = '*[_type == "match" && $userId in players[].user._ref]'
 const matchByIdQuery = '*[_type == "match" && _id == $id][0]'
 const matchBySlugQuery = '*[_type == "match" && slug.current == $slug][0]'
 const usersByIdsQuery = '*[_type == "user" && _id in $ids]'
@@ -88,21 +88,21 @@ export const joinMatch = async (matchIdentifier: string, userId: string) => {
 	}
 
 	// silently return match if user already joined
-	if (match?.players?.some(player => player._ref === userId)) {
+	if (match?.players?.some(player => player.user?._ref === userId)) {
 		return match
 	}
-	// Add user to players array
+	// Add user to players array. The player's _key is the user id, so leaveMatch can find it.
 	return client
 		.patch(match._id)
 		.setIfMissing({ players: [] })
-		.append('players', [{ _type: 'reference', _ref: userId, _key: userId }])
+		.append('players', [{ _type: 'player', _key: userId, user: { _type: 'reference', _ref: userId } }])
 		.commit<Match>()
 }
 
 export const leaveMatch = async (matchId: string, userId: string) => {
 	return client
 		.patch(matchId)
-		.unset([`players[_ref == "${userId}"]`])
+		.unset([`players[_key == "${userId}"]`])
 		.commit<Match>()
 }
 

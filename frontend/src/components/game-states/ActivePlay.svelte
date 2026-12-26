@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { currentUser, currentMatch } from '../../stores/data'
-	import type { User, Match } from '../../sanity.types'
+	import type { User, Match } from '../../shared/sanity.types'
 
 	const {
 		match,

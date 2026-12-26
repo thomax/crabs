@@ -1,4 +1,4 @@
-import type { Match } from '../sanity.types'
+import type { Match } from '../shared/sanity.types'
 
 const serverOrigin = 'http://localhost:3000'
 

@@ -1,5 +1,5 @@
-import type { Match } from './sanity.types.ts'
-import { matchStates, matchPhases } from './constants.ts'
+import type { Match } from './shared/sanity.types.ts'
+import { matchStates, matchPhases } from './shared/constants.ts'
 
 // match.state changes from 'lobby' -> 'active' -> 'finished'
 export const nextMatchState = (match: Match): Record<string, string | undefined> => {

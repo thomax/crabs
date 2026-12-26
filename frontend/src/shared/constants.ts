@@ -1,4 +1,5 @@
-import type { Match } from '../sanity.types'
+// GENERATED: copied from backend/src/shared by frontend/scripts/sync-shared.js. Edit the original there.
+import type { Match } from './sanity.types.ts'
 
 export const matchStates = {
 	LOBBY: 'lobby',

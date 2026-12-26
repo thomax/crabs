@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { navigate } from 'svelte-tiny-router'
 	import { currentUser } from '../../stores/data'
-	import type { User, Match } from '../../sanity.types'
+	import type { User, Match } from '../../shared/sanity.types'
 	import { fetchUsers, leaveMatch, updateGameState } from '../../utils/sanity'
 
 	const {
@@ -13,7 +13,7 @@
 	let users: User[] = $state([])
 
 	const fetchPlayers = async () => {
-		const ids = match.players?.map(player => player._ref) || []
+		const ids = match.players?.flatMap(player => (player.user ? [player.user._ref] : [])) || []
 		users = await fetchUsers(ids)
 	}
 

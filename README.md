@@ -175,7 +175,7 @@ Duration: From queuedAt until end of current sim phase.
 
 ### When schema or queries change
 
-1. In `sanity-studio`, run `npm run typegen`. This regenerates `backend/src/sanity.types.ts` and copies it to `frontend/src/sanity.types.ts`. Don't edit those files by hand.
+1. In `sanity-studio`, run `npm run typegen`. This regenerates `backend/src/shared/sanity.types.ts` and syncs `backend/src/shared` to `frontend/src/shared`. Don't edit either copy by hand.
 2. Run `npm run typecheck` in `backend` and `npm run check` in `frontend` to find code that no longer matches the new types.
 
 ## FAQ

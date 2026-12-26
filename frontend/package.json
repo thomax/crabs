@@ -4,14 +4,19 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
+		"sync-shared": "node scripts/sync-shared.js",
+		"predev": "npm run sync-shared",
 		"dev": "vite",
+		"prebuild": "npm run sync-shared",
 		"build": "vite build",
 		"preview": "vite preview",
+		"precheck": "npm run sync-shared",
 		"check": "svelte-check --tsconfig ./tsconfig.json"
 	},
 	"devDependencies": {
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tsconfig/svelte": "^5.0.9",
+		"@types/node": "^22.20.8",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.1",
 		"svelte-tiny-router": "^1.0.8",

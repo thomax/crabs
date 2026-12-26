@@ -3,8 +3,8 @@
 	import { onMount } from 'svelte'
 	import { currentMatch, currentUser, refreshMatches } from '../stores/data'
 	import { startNewMatch, joinMatch } from '../utils/sanity'
-	import type { Match } from '../sanity.types'
-	import { matchStates } from '../utils/constants'
+	import type { Match } from '../shared/sanity.types'
+	import { matchStates } from '../shared/constants'
 
 	let matchSlug = $state<string | null>(null)
 	let errorMessage = $state<string | null>(null)

@@ -19,9 +19,9 @@ import {
 	fetchUsersByIds,
 	changeGameState,
 } from './src/sanity.ts'
-import { matchStates, matchPhases } from './src/constants.ts'
+import { matchStates, matchPhases } from './src/shared/constants.ts'
 import type { NewMatch } from './src/sanity.ts'
-import type { User as SanityUser } from './src/sanity.types.ts'
+import type { User as SanityUser } from './src/shared/sanity.types.ts'
 
 // req.user is the logged-in Sanity user (the session stores only its _id)
 declare global {
