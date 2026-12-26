@@ -85,6 +85,7 @@ export const gameConfig = defineType({
 		defineField({
 			name: 'gravity',
 			type: 'number',
+			description: 'Gravity in pixels per second squared',
 			validation: Rule => Rule.required(),
 		}),
 		defineField({
