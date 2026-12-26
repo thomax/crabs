@@ -2,13 +2,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
 	createInitialWorldState,
-	createPrng,
 	createSim,
 	createTerrain,
 	decodeTerrain,
 	encodeTerrain,
+	randomNumber,
 	runSim,
 	setRect,
+	shuffle,
 	terrainHeight,
 } from '../src/shared/sim/index.ts'
 import type { SimConfig, SimCrab, SimWorldState } from '../src/shared/sim/index.ts'
@@ -41,15 +42,17 @@ const world = (islandEnd: number, crabs: SimCrab[], waterLevel = 10): SimWorldSt
 // A crab resting on the flat ground
 const crab = (id: string, x: number, team = 'team-a'): SimCrab => ({ id, team, x, y: 149.5 })
 
-test('prng: same seed and scope give the same sequence, other scopes differ', () => {
-	const a = createPrng('seed', 'cards', 1)
-	const b = createPrng('seed', 'cards', 1)
-	const c = createPrng('seed', 'cards', 2)
-	const seqA = Array.from({ length: 5 }, () => a.next())
-	assert.deepEqual(seqA, Array.from({ length: 5 }, () => b.next()))
-	assert.notDeepEqual(seqA, Array.from({ length: 5 }, () => c.next()))
-	assert.ok(seqA.every(n => n >= 0 && n < 1))
-	assert.deepEqual(createPrng('s').shuffle([1, 2, 3, 4, 5]).sort(), [1, 2, 3, 4, 5])
+test('random: the same seed gives the same result, other seeds differ', () => {
+	assert.equal(randomNumber(10, 'abc:offer:1'), randomNumber(10, 'abc:offer:1'))
+	assert.notEqual(randomNumber(10, 'abc:offer:1'), randomNumber(10, 'abc:offer:2'))
+	const draws = Array.from({ length: 100 }, (_, i) => randomNumber(10, `abc:${i}`))
+	assert.ok(draws.every(n => n >= 0 && n < 10))
+	// Pinned values: if these change, seedrandom's numbers changed and running matches would desync
+	assert.equal(randomNumber(1, 'hello'), 0.5463663768140734)
+	const items = [1, 2, 3, 4, 5, 6, 7, 8]
+	assert.deepEqual(shuffle(items, 'abc'), shuffle(items, 'abc'))
+	assert.notDeepEqual(shuffle(items, 'abc'), items)
+	assert.deepEqual(shuffle(items, 'abc').sort(), items)
 })
 
 test('terrain: encode/decode round-trips', () => {
@@ -173,14 +176,13 @@ test('a crab climbing a wall waits under an overhang', async () => {
 test('the same input gives the same result', async () => {
 	const terrain = flatIsland(300)
 	setRect(terrain, 120, 140, 40, 20, true) // a step to climb
-	const prng = createPrng('determinism', 'spawn')
 	const start = createInitialWorldState({
 		terrain,
 		teams: ['team-a', 'team-b', 'team-c'],
 		crabsPerPlayer: 10,
 		crabSize: 20,
 		waterLevel: 10,
-		prng,
+		seed: 'determinism',
 	})
 	const input = {
 		worldState: start,
@@ -200,7 +202,7 @@ test('initial world: every team gets its crabs, unique ids, standing above the w
 		crabsPerPlayer: 10,
 		crabSize: 20,
 		waterLevel: 10,
-		prng: createPrng('spawn-test', 'spawn'),
+		seed: 'spawn-test',
 	})
 	assert.equal(state.crabs.length, 20)
 	assert.equal(new Set(state.crabs.map(c => c.id)).size, 20)

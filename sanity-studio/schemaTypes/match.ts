@@ -7,7 +7,7 @@ export const scoreEntry = defineType({
 	name: 'scoreEntry',
 	title: 'Score Entry',
 	type: 'object',
-	description: 'A card that has been played by the player',
+	description: 'A teams score entry',
 	fields: [
 		defineField({
 			name: 'user',
@@ -45,6 +45,62 @@ export const crab = defineType({
 		}),
 		defineField({ name: 'x', type: 'number' }),
 		defineField({ name: 'y', type: 'number' }),
+	],
+})
+
+export const target = defineType({
+	name: 'target',
+	title: 'Target',
+	type: 'object',
+	description: 'X/Y coordinates of the target point/area.',
+	fields: [
+		defineField({
+			name: 'x',
+			title: 'X position',
+			type: 'number',
+		}),
+		defineField({
+			name: 'y',
+			title: 'Y position',
+			type: 'number',
+		}),
+	],
+})
+
+export const queuedEvent = defineType({
+	name: 'queuedEvent',
+	title: 'Queued event',
+	type: 'object',
+	description: 'Event card, at time and target coordinates',
+	fields: [
+		defineField({
+			name: 'card',
+			title: 'Card',
+			type: 'reference',
+			to: { type: 'eventCard' },
+			description: 'The event card that was played',
+		}),
+		defineField({
+			name: 'target',
+			title: 'Target',
+			type: 'target',
+			description: 'The target coordinates for the played card',
+		}),
+		defineField({
+			name: 'queuedAt',
+			title: 'Queued at',
+			type: 'number',
+			description:
+				'When, within the sim timeline, is the event scheduled to occur? Milliseconds after start of sim phase.',
+		}),
+		defineField({
+			name: 'owner',
+			title: 'Owner',
+			type: 'reference',
+			to: { type: 'user' },
+			description: 'The player who queued the event',
+			weak: true,
+		}),
 	],
 })
 
@@ -98,14 +154,22 @@ export const match = defineType({
 			name: 'slug',
 			title: 'Slug',
 			type: 'slug',
-			description: 'Match can be accessed on /match/the-slug. Also generates a QR-code.',
+			description: 'Match can be accessed by this handle. Also generates a QR-code.',
+			validation: Rule => Rule.required(),
+		}),
+		defineField({
+			name: 'map',
+			title: 'Map',
+			type: 'reference',
+			to: { type: 'map' },
+			fieldset: 'match-state',
 			validation: Rule => Rule.required(),
 		}),
 		defineField({
 			name: 'state',
 			title: 'State',
 			type: 'string',
-			description: 'The current state of the match. This field is managed by a serverless function.',
+			description: 'The current state of the match.',
 			options: {
 				list: ['lobby', 'active', 'finished'],
 			},
@@ -128,6 +192,13 @@ export const match = defineType({
 			type: 'array',
 			of: [{ type: 'player' }],
 			description: 'Users who have joined the match, and some details about them',
+			fieldset: 'match-state',
+		}),
+		defineField({
+			name: 'queuedEvents',
+			title: 'Queued Events',
+			type: 'array',
+			of: [{ type: 'queuedEvent' }],
 			fieldset: 'match-state',
 		}),
 		defineField({
@@ -176,21 +247,19 @@ export const match = defineType({
 			name: 'startedAt',
 			title: 'Started At',
 			type: 'datetime',
-			description: 'This field is managed by a serverless function.',
 			fieldset: 'match-state',
 		}),
 		defineField({
 			name: 'finishedAt',
 			title: 'Finished At',
 			type: 'datetime',
-			description: 'This field is managed by a serverless function.',
 			fieldset: 'match-state',
 		}),
 	],
-	initialValue: {
-		slug: { current: createSlug() },
+	initialValue: () => ({
+		slug: { _type: 'slug', current: createSlug() },
 		state: 'lobby',
-	},
+	}),
 	preview: {
 		select: {
 			slug: 'slug',

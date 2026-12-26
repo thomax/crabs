@@ -17,6 +17,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tsconfig/svelte": "^5.0.9",
 		"@types/node": "^22.20.8",
+		"@types/seedrandom": "^3.0.8",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.1",
 		"svelte-tiny-router": "^1.0.8",
@@ -30,6 +31,7 @@
 	"dependencies": {
 		"@dimforge/rapier2d-deterministic-compat": "0.21.0",
 		"bootstrap": "^5.3.9",
-		"bootswatch": "^5.3.8"
+		"bootswatch": "^5.3.8",
+		"seedrandom": "3.0.5"
 	}
 }

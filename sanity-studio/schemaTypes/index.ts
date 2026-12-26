@@ -1,7 +1,7 @@
 import { user } from './user'
-import { match, scoreEntry, worldState, crab } from './match'
+import { match, queuedEvent, target, scoreEntry, worldState, crab } from './match'
 import { eventCard, effect } from './eventCard'
-import { player, playedCard, target } from './player'
+import { player } from './player'
 import { gameConfig } from './gameConfig'
 import { map } from './map'
 
@@ -13,7 +13,7 @@ export const schemaTypes = [
 	map,
 	match,
 	player,
-	playedCard,
+	queuedEvent,
 	scoreEntry,
 	target,
 	user,

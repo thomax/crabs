@@ -1,5 +1,5 @@
 // The world at match start: every team's crabs at the left end of the island.
-import type { Prng } from './prng.ts'
+import { shuffle } from './random.ts'
 import type { SimCrab, SimWorldState } from './types.ts'
 import { encodeTerrain, surfaceYAt, terrainHeight, terrainWidth } from './terrain.ts'
 import type { Terrain } from './terrain.ts'
@@ -11,7 +11,7 @@ export type InitialWorldInput = {
 	crabsPerPlayer: number
 	crabSize: number
 	waterLevel: number // the map's initialTideHeight
-	prng: Prng // e.g. createPrng(seed, 'spawn')
+	seed: string // the match seed
 }
 
 // x (px) of the left edge of the first terrain column that rises above the water
@@ -24,13 +24,16 @@ const islandLeftEdge = (terrain: Terrain, waterSurfaceY: number, crabSize: numbe
 }
 
 export const createInitialWorldState = (input: InitialWorldInput): SimWorldState => {
-	const { terrain, teams, crabsPerPlayer, crabSize, waterLevel, prng } = input
+	const { terrain, teams, crabsPerPlayer, crabSize, waterLevel, seed } = input
 	const waterSurfaceY = terrainHeight(terrain) - waterLevel
 	const radius = crabSize / 2
 	const left = islandLeftEdge(terrain, waterSurfaceY, crabSize)
 
 	// Mix the teams, so no team always starts in front
-	const owners = prng.shuffle(teams.flatMap(team => Array.from({ length: crabsPerPlayer }, () => team)))
+	const owners = shuffle(
+		teams.flatMap(team => Array.from({ length: crabsPerPlayer }, () => team)),
+		`${seed}:spawn`
+	)
 
 	// Columns of crabs stacked upward, so no two overlap; they settle in the first sim steps
 	const crabs: SimCrab[] = owners.map((team, i) => {

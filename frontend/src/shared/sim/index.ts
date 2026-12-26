@@ -2,7 +2,7 @@
 // The simulation core, shared by server and clients. See ../README.md for the rules this code follows.
 export * from './types.ts'
 export * from './settings.ts'
-export * from './prng.ts'
+export * from './random.ts'
 export * from './terrain.ts'
 export * from './initialWorld.ts'
 export * from './sim.ts'

@@ -16,6 +16,12 @@ export const gameConfig = defineType({
 			validation: Rule => Rule.required(),
 		}),
 		defineField({
+			name: 'maxRounds',
+			type: 'number',
+			description: 'Game ends after this number of rounds',
+			validation: Rule => Rule.required(),
+		}),
+		defineField({
 			name: 'crabSpeed',
 			type: 'number',
 			description: 'Pixels per second',
