@@ -33,14 +33,18 @@
 - **Mark the copy as generated:** a header or folder README saying "generated, edit `backend/src/shared`".
 - Move `matchStates`/`matchPhases` there and point the typegen output there, so the sync replaces typegen's own copy step. Run typegen and fix the type errors.
 
-7. **Separate origins from env.** Frontend and backend may run on different hosts:
+7. ✅**Separate origins from env.** Frontend and backend may run on different hosts:
    - The frontend reads `VITE_SERVER_ORIGIN` instead of the hardcoded `localhost:3000`.
    - The backend reads `FRONTEND_ORIGIN` (for CORS and the post-login redirect), plus `SERVER_ORIGIN` and `PORT`. The OAuth callback URL is built from `SERVER_ORIGIN`.
    - In production, put both on subdomains of one domain, such as `app.` and `api.`. If they're on unrelated domains, the session cookie is third-party, Safari blocks it, and login fails on iPhones.
 
 ### 2. Temporary assets
 
-8. Make and upload in Studio: a light-colored crab sprite (so tinting works), ship, bag of bricks and 8 card images. Add 1–3 maps as 2560×1440 PNGs: an island from left to right with dips that flood and walls that need cards, whose right end reaches the ship.
+8. Make and upload in Studio:
+   ✅ a crab sprite (so tinting works)
+   ✅ a ship sprite
+   ✅pile of bricks and 8 card images.
+   ✅Add 1 map as 2560×1440 PNGs: an island from left to right with dips that flood, whose right end reaches the ship.
 
 ### 3. Simulation core (`shared/`, identical on server and clients)
 
