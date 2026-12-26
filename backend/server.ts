@@ -1,12 +1,12 @@
 // https://expressjs.com/en/starter/examples.html
-import 'dotenv/config' // must be first, so env vars are loaded before other modules read them
+import { env } from './src/env.ts' // first, so a missing variable fails before anything else starts
 import express from 'express'
 import type { Request } from 'express'
 import passport from 'passport'
 import session from 'express-session'
 import cors from 'cors'
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20'
-import { oauthToSanity, generateSlug, requireEnv, errorMessage } from './src/utils.ts'
+import { oauthToSanity, generateSlug, errorMessage } from './src/utils.ts'
 import {
 	createUser,
 	getUser,
@@ -30,11 +30,8 @@ declare global {
 	}
 }
 
-const frontendOrigin = 'http://localhost:5173'
-const serverPort = 3000
-const serverOrigin = 'http://localhost:' + serverPort
 const corsOptions = {
-	origin: frontendOrigin,
+	origin: env.frontendOrigin,
 	credentials: true,
 }
 // Create server
@@ -42,7 +39,7 @@ const app = express()
 // Middleware
 app.use(express.static('public'))
 app.use(express.json())
-app.use(session({ secret: requireEnv('SESSION_SECRET'), resave: false, saveUninitialized: true }))
+app.use(session({ secret: env.sessionSecret, resave: false, saveUninitialized: true }))
 app.use(passport.initialize())
 app.use(passport.session())
 app.use(cors(corsOptions)) // https://expressjs.com/en/resources/middleware/cors.html
@@ -67,9 +64,9 @@ passport.deserializeUser(async (id: unknown, done) => {
 passport.use(
 	new GoogleStrategy(
 		{
-			clientID: requireEnv('GOOGLE_CLIENT_ID'),
-			clientSecret: requireEnv('GOOGLE_CLIENT_SECRET'),
-			callbackURL: `${serverOrigin}/auth/google/callback`,
+			clientID: env.googleClientId,
+			clientSecret: env.googleClientSecret,
+			callbackURL: `${env.serverOrigin}/auth/google/callback`,
 		},
 		async (accessToken, refreshToken, profile, done) => {
 			// Find or create the Sanity user for this Google account; it becomes req.user
@@ -93,9 +90,13 @@ const getAuthorizedUser = (req: Request) => (req.isAuthenticated() ? req.user : 
 // Routes
 app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }))
 
-app.get('/auth/google/callback', passport.authenticate('google', { failureRedirect: '/' }), (req, res) => {
-	res.redirect(frontendOrigin)
-})
+app.get(
+	'/auth/google/callback',
+	passport.authenticate('google', { failureRedirect: env.frontendOrigin }),
+	(req, res) => {
+		res.redirect(env.frontendOrigin)
+	}
+)
 
 // Get current user
 app.get('/auth/user', (req, res) => {
@@ -261,6 +262,6 @@ app.get('/users', async (req, res) => {
 	}
 })
 
-app.listen(serverPort, () => {
-	console.log(`Server listening on ${serverOrigin}`)
+app.listen(env.port, () => {
+	console.log(`Server listening on port ${env.port} (public origin ${env.serverOrigin})`)
 })

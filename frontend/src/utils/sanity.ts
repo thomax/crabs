@@ -1,6 +1,10 @@
 import type { Match } from '../shared/sanity.types'
+import { serverOrigin } from './config'
 
-const serverOrigin = 'http://localhost:3000'
+// Full-page redirect to Google; the backend sends the user back to the frontend afterwards
+export const loginWithGoogle = () => {
+	window.location.href = serverOrigin + '/auth/google'
+}
 
 export const fetchAuthenticatedUser = async () => {
 	try {

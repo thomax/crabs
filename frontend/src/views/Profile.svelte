@@ -1,9 +1,5 @@
 <script lang="ts">
 	import { currentUser, allMatches } from '../stores/data'
-
-	const handleLoginWithGoogle = () => {
-		window.location.href = 'http://localhost:3000/auth/google'
-	}
 </script>
 
 {#if $currentUser}

@@ -2,15 +2,12 @@
 	import { onMount, type Component } from 'svelte'
 	import { Router, Route } from 'svelte-tiny-router'
 	import { initData, currentUser } from './stores/data'
+	import { loginWithGoogle } from './utils/sanity'
 
 	import Index from './views/Index.svelte'
 	import Match from './views/Match.svelte'
 	import Profile from './views/Profile.svelte'
 	import Link from './components/Link.svelte'
-
-	const handleLoginWithGoogle = () => {
-		window.location.href = 'http://localhost:3000/auth/google'
-	}
 
 	onMount(() => {
 		initData()
@@ -23,7 +20,7 @@
 		{#if $currentUser}
 			<Link to="/profile">{$currentUser.givenName?.split(' ')[0]}</Link>
 		{:else}
-			<button type="button" class="btn btn-info" onclick={handleLoginWithGoogle}>Log in with Google</button>
+			<button type="button" class="btn btn-info" onclick={loginWithGoogle}>Log in with Google</button>
 		{/if}
 	</nav>
 

@@ -1,15 +1,14 @@
-import 'dotenv/config'
 import { createClient } from '@sanity/client'
 import type { Match, User } from './shared/sanity.types.ts'
-import { requireEnv } from './utils.ts'
+import { env } from './env.ts'
 import { matchStates } from './shared/constants.ts'
 
 export const client = createClient({
-	projectId: requireEnv('SANITY_PROJECT_ID'),
-	dataset: requireEnv('SANITY_DATASET'),
+	projectId: env.sanityProjectId,
+	dataset: env.sanityDataset,
 	useCdn: false,
 	apiVersion: '2026-12-22',
-	token: process.env.SANITY_SECRET_TOKEN,
+	token: env.sanitySecretToken,
 })
 
 // Documents as we create them; Sanity adds _id, _rev and the timestamps

@@ -22,13 +22,4 @@ export const generateSlug = () => {
   return uuid().substring(0, 5)
 }
 
-// Read a required environment variable, failing at startup if it is missing
-export const requireEnv = (name: string): string => {
-  const value = process.env[name]
-  if (!value) {
-    throw new Error(`Missing environment variable ${name}`)
-  }
-  return value
-}
-
 export const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))

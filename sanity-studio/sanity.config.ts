@@ -2,13 +2,14 @@ import { defineConfig } from 'sanity'
 import { structureTool } from 'sanity/structure'
 import { visionTool } from '@sanity/vision'
 import { schemaTypes } from './schemaTypes'
+import { projectId, dataset, studioTitle } from './env'
 
 export default defineConfig({
 	name: 'default',
-	title: process.env.SANITY_STUDIO_TITLE || 'Crabs',
+	title: studioTitle,
 
-	projectId: 'dz7jrj26',
-	dataset: 'production',
+	projectId,
+	dataset,
 
 	plugins: [structureTool(), visionTool()],
 
