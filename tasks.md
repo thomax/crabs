@@ -14,7 +14,8 @@
    - ✅scoring: finish points 100/80/60/40/20, last-crab bonus 50, most-crabs bonus 50
    - ✅ gravity, crab size, etc
    - ✅sprites for crab, ship, background
-3. **`map` document type:** name, terrain PNG (opaque = terrain), optional background, initial water level, optional spawn point.
+3. **`map` document type:**
+   - ✅name, terrain PNG (opaque = terrain), initial water level, availability
 4. **Extend `eventCard`:** add `effect` (`speed`, `add-terrain`, `drop-object`, `impulse`, `kill`, `spawn`, `burrow`), effect params (`speedMultiplier`, `force`, `fallSpeed`, `removesTerrain`), a card `image` and an in-world `sprite`. A new event card is then just a new document that reuses an effect. Only a new effect needs code.
 5. **Fill in effect and params on the 8 eventCard documents.** Align Spawn's area: the README says 30×30, the dataset has 40×40.
 6. **Create `shared/`** for code used by both server and client (types, constants, sim):
