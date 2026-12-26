@@ -1,7 +1,7 @@
 import { createClient } from '@sanity/client'
 import type { Match, User } from './shared/sanity.types.ts'
 import { env } from './env.ts'
-import { matchStates } from './shared/constants.ts'
+import { matchStates, teamColors } from './shared/constants.ts'
 
 export const client = createClient({
 	projectId: env.sanityProjectId,
@@ -75,7 +75,7 @@ export const createMatch = async (match: NewMatch) => {
 	return client.create(match)
 }
 
-export const joinMatch = async (matchIdentifier: string, userId: string) => {
+export const joinMatch = async (matchIdentifier: string, user: User) => {
 	const options = matchIdentifier.length === 5 ? { slug: matchIdentifier } : { _id: matchIdentifier }
 	const match = await getMatch(options)
 	if (!match) {
@@ -87,33 +87,61 @@ export const joinMatch = async (matchIdentifier: string, userId: string) => {
 	}
 
 	// silently return match if user already joined
-	if (match?.players?.some(player => player.user?._ref === userId)) {
+	const players = match.players ?? []
+	if (players.some(player => player.user?._ref === user._id)) {
 		return match
 	}
+	const takenColors = players.map(player => player.teamColor)
+	const freeColors = teamColors.filter(color => !takenColors.includes(color))
+	if (!freeColors[0]) {
+		throw new Error('The match is full')
+	}
+
+	// The user's team name and color are their defaults for every match. A user without them gets
+	// defaults saved first: "Team <given name>" and the first color free in this match.
+	const teamName = user.teamName || `Team ${user.givenName || user.name || 'Crab'}`
+	const userColor = user.teamColor || freeColors[0]
+	const missingDefaults = {
+		...(!user.teamName && { teamName }),
+		...(!user.teamColor && { teamColor: userColor }),
+	}
+	if (Object.keys(missingDefaults).length > 0) {
+		await client.patch(user._id).set(missingDefaults).commit()
+	}
+	// The match copy: the user's color if it's free here, otherwise the first free one
+	const teamColor = takenColors.includes(userColor) ? freeColors[0] : userColor
+
 	// Add user to players array. The player's _key is the user id, so leaveMatch can find it.
+	// ifRevisionId: two players joining at once can't get the same color
 	return client
 		.patch(match._id)
+		.ifRevisionId(match._rev)
 		.setIfMissing({ players: [] })
-		.append('players', [{ _type: 'player', _key: userId, user: { _type: 'reference', _ref: userId } }])
+		.append('players', [
+			{
+				_type: 'player',
+				_key: user._id,
+				user: { _type: 'reference', _ref: user._id },
+				teamName,
+				teamColor,
+			},
+		])
 		.commit<Match>()
 }
 
+// Players can only leave in the lobby: once the match starts, their crabs are in the world
 export const leaveMatch = async (matchId: string, userId: string) => {
+	const match = await getMatch({ _id: matchId })
+	if (!match) {
+		throw new Error('Unknown match')
+	}
+	if (match.state !== matchStates.LOBBY) {
+		throw new Error('You can only leave a match in the lobby')
+	}
 	return client
 		.patch(matchId)
 		.unset([`players[_key == "${userId}"]`])
 		.commit<Match>()
-}
-
-export const changeGameState = async (matchId: string, state: string, phase: string | undefined) => {
-	const fields: any = { state: state }
-	// only the match.state === 'active' may set a phase
-	if (state === 'active') {
-		fields['phase'] = phase
-	} else {
-		delete fields['phase']
-	}
-	return client.patch(matchId).set(fields).commit<Match>()
 }
 
 export const fetchUsersByIds = async (ids: string[]) => {

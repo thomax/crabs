@@ -17,9 +17,12 @@ import {
 	createMatch,
 	listenToMatch,
 	fetchUsersByIds,
-	changeGameState,
 } from './src/sanity.ts'
-import { matchStates, matchPhases } from './src/shared/constants.ts'
+import { randomUUID } from 'node:crypto'
+import { matchStates } from './src/shared/constants.ts'
+import { chooseMap } from './src/game/content.ts'
+import { ensureRunning, GameError, startMatch, watchMatch } from './src/game/runner.ts'
+import type { Match } from './src/shared/sanity.types.ts'
 import type { NewMatch } from './src/sanity.ts'
 import type { User as SanityUser } from './src/shared/sanity.types.ts'
 
@@ -164,14 +167,34 @@ app.get('/matches/:matchSlug/stream', async (req, res) => {
 		Connection: 'keep-alive',
 	})
 	const send = (data: unknown) => res.write(`data: ${JSON.stringify(data)}\n\n`)
-	send(match)
 
-	const stopListening = listenToMatch(match._id, send)
+	// Once the match is active, send what it's played with (config, cards, map) as a `setup` event.
+	// This also resumes the match if it isn't running (it only runs while someone watches).
+	let setupSent = false
+	const sendSetup = async (current: Match | null) => {
+		if (setupSent || current?.state !== matchStates.ACTIVE) return
+		setupSent = true
+		const setup = await ensureRunning(current._id)
+		if (setup) {
+			res.write(`event: setup\ndata: ${JSON.stringify(setup)}\n\n`)
+		} else {
+			setupSent = false
+		}
+	}
+	const onMatch = (current: Match | null) => {
+		send(current)
+		void sendSetup(current)
+	}
+
+	const stopWatching = watchMatch(match._id)
+	onMatch(match)
+	const stopListening = listenToMatch(match._id, onMatch)
 	// A comment line every 25s keeps proxies and the browser from closing an idle connection
 	const heartbeat = setInterval(() => res.write(': ping\n\n'), 25_000)
 	req.on('close', () => {
 		clearInterval(heartbeat)
 		stopListening()
+		stopWatching()
 	})
 })
 
@@ -182,17 +205,19 @@ app.post('/matches', async (req, res) => {
 		return res.status(401).json({ error: 'Unauthorized' })
 	}
 	try {
+		const seed = randomUUID()
 		const match: NewMatch = {
 			_type: 'match',
 			slug: {
 				_type: 'slug',
 				current: generateSlug(),
 			},
+			map: { _type: 'reference', _ref: await chooseMap(seed) },
 			state: matchStates.LOBBY,
+			seed,
 		}
 		const createdMatch = await createMatch(match)
-		await joinMatch(createdMatch._id, user._id)
-		return res.json(createdMatch)
+		return res.json(await joinMatch(createdMatch._id, user))
 	} catch (error) {
 		return res.status(500).json({ error: errorMessage(error) })
 	}
@@ -206,7 +231,7 @@ app.post('/matches/:matchId/join', async (req, res) => {
 	}
 	const { matchId } = req.params
 	try {
-		const match = await joinMatch(matchId, user._id)
+		const match = await joinMatch(matchId, user)
 		return res.json(match)
 	} catch (error) {
 		return res.status(400).json({ error: errorMessage(error) })
@@ -224,22 +249,25 @@ app.post('/matches/:matchId/leave', async (req, res) => {
 		const match = await leaveMatch(matchId, user._id)
 		return res.json(match)
 	} catch (error) {
-		return res.status(500).json({ error: errorMessage(error) })
+		return res.status(400).json({ error: errorMessage(error) })
 	}
 })
 
-app.post('/matches/:matchId/state', async (req, res) => {
+// Start a match: only for its players, and only from the lobby. The match then runs on the server;
+// clients follow it on the match stream.
+app.post('/matches/:matchId/start', async (req, res) => {
 	const user = getAuthorizedUser(req)
 	if (!user) {
 		return res.status(401).json({ error: 'Unauthorized' })
 	}
 	const { matchId } = req.params
-	const { state } = req.body
 	try {
-		const match = await changeGameState(matchId, state, undefined)
-		return res.json(match)
+		await startMatch(matchId, user._id)
+		return res.status(204).end()
 	} catch (error) {
-		return res.status(500).json({ error: errorMessage(error) })
+		console.error(`Couldn't start match ${matchId}`, error)
+		const status = error instanceof GameError ? error.status : 500
+		return res.status(status).json({ error: errorMessage(error) })
 	}
 })
 

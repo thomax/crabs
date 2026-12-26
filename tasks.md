@@ -64,17 +64,21 @@
 
 ### 4. Server game loop (Express)
 
-16. **Create/join:** set `seed` when a match is created. Add a `players[]` entry with a default team name and the next free team color. Allow leaving only in the lobby.
-17. **Start:** replace `POST /matches/:id/state` with `POST /matches/:id/start`, allowed only for players and only from the lobby.
+16. ✅**Create/join:** set `seed` when a match is created. Add a `players[]` entry with a default team name and the next free team color. Allow leaving only in the lobby
+
+17. ✅**Start:** replace `POST /matches/:id/state` with `POST /matches/:id/start`, allowed only for players and only from the lobby.
     - Today any logged-in user can set any state, and the endpoint drops `phase`. That's why "Let's play!" shows "Unknown active state".
     - On start, load `gameConfig`, the published eventCards and a random map into server memory for this match. Clients get that same copy from the server (sent on the match stream when they connect), so an edit in Studio mid-match can't put them out of step with the server.
     - Build the initial `worldState`, and set `active`/`sim`, round 1, `startedAt` and the phase times.
-18. **Phase loop:** keep running matches in server memory, with Sanity for persistence and broadcast. Cycle sim → pick → play on config timers; this replaces the unused `nextMatchState`. The server sim runs when the sim phase starts, but `worldState` keeps the start snapshot until the phase ends, because clients need it. Only then is the end snapshot written.
-19. **Finish and score:** after each sim, the match is `finished` when no crabs are alive or max rounds is reached. Set `finishedAt`, unset `phase` and compute `score`:
+
+18. ✅**Phase loop:** keep running matches in server memory, with Sanity for persistence and broadcast. Cycle sim → pick → play on config timers; this replaces the unused `nextMatchState`. The server sim runs when the sim phase starts, but `worldState` keeps the start snapshot until the phase ends, because clients need it. Only then is the end snapshot written.
+
+19. ✅**Finish and score:** after each sim, the match is `finished` when no crabs are alive or max rounds is reached. Set `finishedAt`, unset `phase` and compute `score`:
     - finish points go to the first 5 safe crabs
     - the last-crab bonus goes to the last crab to reach the ship
     - the most-crabs bonus goes to the team(s) with the most safe crabs
-20. **Resume active matches on server start.** `node --watch` restarts on every save, and a restart kills the phase timers.
+
+20. ✅**Matches run only while someone is watching.** A match is loaded into server memory when a player opens its stream or sends a pick/play, if it's `active` in Sanity but not running. It stops about 30 s after the last player disconnects. On resume, the current phase restarts with its full duration; a sim phase replays from its start snapshot. Missed time is never caught up.
 
 ### 5. Client rendering (PixiJS)
 

@@ -30,7 +30,9 @@ export type SimWorldState = {
 }
 
 // What the sim needs from an eventCard
-export type SimCard = Pick<EventCard, 'name' | 'targetType' | 'areaDimensions' | 'duration' | 'effects'>
+export type SimCard = Pick<EventCard, 'name' | 'targetType' | 'duration' | 'effects'> & {
+	areaDimensions?: EventCard['areaDimensions'] | null // queries give null for a card without one
+}
 
 // A played card, queued for the next sim phase
 export type QueuedEvent = {

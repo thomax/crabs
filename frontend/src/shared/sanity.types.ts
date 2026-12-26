@@ -52,54 +52,19 @@ export type ScoreEntry = {
 	crabsSaved?: number
 }
 
-export type SanityImageAssetReference = {
-	_ref: string
-	_type: 'reference'
-	_weak?: boolean
-	[internalGroqTypeReferenceTo]?: 'sanity.imageAsset'
-}
-
-export type PlayedCard = {
-	_type: 'playedCard'
-	card?: {
-		name: string
-		targetType: 'world' | 'crabs-area' | 'crabs-team'
-		areaDimensions?: {
-			x?: number
-			y?: number
-		}
-		duration: 'instant' | 'permanent' | 'phase'
-		effects: Array<
-			{
-				_key: string
-			} & Effect
-		>
-		description: string
-		symbol?: {
-			asset?: SanityImageAssetReference
-			media?: unknown
-			hotspot?: SanityImageHotspot
-			crop?: SanityImageCrop
-			_type: 'image'
-		}
-		sprite?: {
-			asset?: SanityImageAssetReference
-			media?: unknown
-			hotspot?: SanityImageHotspot
-			crop?: SanityImageCrop
-			_type: 'image'
-		}
-		_type: 'eventCard'
-	}
-	target?: Target
-	queuedAt?: number
-}
-
 export type EventCardReference = {
 	_ref: string
 	_type: 'reference'
 	_weak?: boolean
 	[internalGroqTypeReferenceTo]?: 'eventCard'
+}
+
+export type QueuedEvent = {
+	_type: 'queuedEvent'
+	card?: EventCardReference
+	target?: Target
+	queuedAt?: number
+	owner?: UserReference
 }
 
 export type Player = {
@@ -112,12 +77,14 @@ export type Player = {
 			_key: string
 		} & EventCardReference
 	>
-	playedCards?: Array<
-		{
-			_key: string
-		} & EventCardReference
-	>
 	isReady?: boolean
+}
+
+export type MapReference = {
+	_ref: string
+	_type: 'reference'
+	_weak?: boolean
+	[internalGroqTypeReferenceTo]?: 'map'
 }
 
 export type Match = {
@@ -127,12 +94,18 @@ export type Match = {
 	_updatedAt: string
 	_rev: string
 	slug: Slug
+	map: MapReference
 	state: 'lobby' | 'active' | 'finished'
 	phase?: 'sim' | 'pick' | 'play'
 	players?: Array<
 		{
 			_key: string
 		} & Player
+	>
+	queuedEvents?: Array<
+		{
+			_key: string
+		} & QueuedEvent
 	>
 	seed?: string
 	round?: number
@@ -156,6 +129,13 @@ export type Slug = {
 	_type: 'slug'
 	current: string
 	source?: string
+}
+
+export type SanityImageAssetReference = {
+	_ref: string
+	_type: 'reference'
+	_weak?: boolean
+	[internalGroqTypeReferenceTo]?: 'sanity.imageAsset'
 }
 
 export type Map = {
@@ -200,6 +180,7 @@ export type GameConfig = {
 	_rev: string
 	name: string
 	crabsPerPlayer: number
+	maxRounds: number
 	crabSpeed: number
 	tideRise: number
 	simPhaseDuration: number
@@ -445,12 +426,13 @@ export type AllSanitySchemaTypes =
 	| Target
 	| UserReference
 	| ScoreEntry
-	| SanityImageAssetReference
-	| PlayedCard
 	| EventCardReference
+	| QueuedEvent
 	| Player
+	| MapReference
 	| Match
 	| Slug
+	| SanityImageAssetReference
 	| Map
 	| SanityImageCrop
 	| SanityImageHotspot
@@ -469,3 +451,89 @@ export type AllSanitySchemaTypes =
 	| SanityAssetSourceData
 	| SanityImageAsset
 	| Geopoint
+
+// Source: ../backend/src/queries.ts
+// Variable: gameConfigQuery
+// Query: *[_type == "gameConfig"] | order(_createdAt asc)[0]{	_id,	crabsPerPlayer,	maxRounds,	crabSpeed,	tideRise,	simPhaseDuration,	pickPhaseDuration,	playPhaseDuration,	numberOfCardsOnOffer,	numberOfCardsToPick,	numberOfCardsToPlay,	scoreFinishPoints,	scoreMostCrabsBonus,	scoreLastCrabBonus,	gravity,	crabSize,	"crabSprite": crabSprite.asset->{url, "width": metadata.dimensions.width, "height": metadata.dimensions.height},	"shipSprite": shipSprite.asset->{url, "width": metadata.dimensions.width, "height": metadata.dimensions.height},	"backgroundImages": backgroundImages[].asset->{url, "width": metadata.dimensions.width, "height": metadata.dimensions.height}}
+export type GameConfigQueryResult = {
+	_id: string
+	crabsPerPlayer: number
+	maxRounds: number
+	crabSpeed: number
+	tideRise: number
+	simPhaseDuration: number
+	pickPhaseDuration: number
+	playPhaseDuration: number
+	numberOfCardsOnOffer: number
+	numberOfCardsToPick: number
+	numberOfCardsToPlay: number
+	scoreFinishPoints: Array<number>
+	scoreMostCrabsBonus: number
+	scoreLastCrabBonus: number
+	gravity: number
+	crabSize: number
+	crabSprite: {
+		url: string
+		width: number | null
+		height: number | null
+	} | null
+	shipSprite: {
+		url: string
+		width: number | null
+		height: number | null
+	} | null
+	backgroundImages: Array<{
+		url: string
+		width: number | null
+		height: number | null
+	} | null>
+} | null
+
+// Source: ../backend/src/queries.ts
+// Variable: eventCardsQuery
+// Query: *[_type == "eventCard"] | order(_id asc){	_id,	name,	description,	targetType,	areaDimensions,	duration,	effects,	"symbol": symbol.asset->{url, "width": metadata.dimensions.width, "height": metadata.dimensions.height},	"sprite": sprite.asset->{url, "width": metadata.dimensions.width, "height": metadata.dimensions.height}}
+export type EventCardsQueryResult = Array<{
+	_id: string
+	name: string
+	description: string
+	targetType: 'crabs-area' | 'crabs-team' | 'world'
+	areaDimensions: {
+		x?: number
+		y?: number
+	} | null
+	duration: 'instant' | 'permanent' | 'phase'
+	effects: Array<
+		{
+			_key: string
+		} & Effect
+	>
+	symbol: {
+		url: string
+		width: number | null
+		height: number | null
+	} | null
+	sprite: {
+		url: string
+		width: number | null
+		height: number | null
+	} | null
+}>
+
+// Source: ../backend/src/queries.ts
+// Variable: mapQuery
+// Query: *[_type == "map" && _id == $id][0]{	_id,	name,	initialTideHeight,	"terrain": terrain.asset->{url, "width": metadata.dimensions.width, "height": metadata.dimensions.height}}
+export type MapQueryResult = {
+	_id: string
+	name: string
+	initialTideHeight: number
+	terrain: {
+		url: string
+		width: number | null
+		height: number | null
+	} | null
+} | null
+
+// Source: ../backend/src/queries.ts
+// Variable: publicMapIdsQuery
+// Query: *[_type == "map" && availability == "public"] | order(_id asc)._id
+export type PublicMapIdsQueryResult = Array<string>

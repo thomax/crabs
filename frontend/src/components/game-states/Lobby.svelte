@@ -2,7 +2,7 @@
 	import { navigate } from 'svelte-tiny-router'
 	import { currentUser } from '../../stores/data'
 	import type { User, Match } from '../../shared/sanity.types'
-	import { fetchUsers, leaveMatch, updateGameState } from '../../utils/sanity'
+	import { fetchUsers, leaveMatch, startMatch } from '../../utils/sanity'
 
 	const {
 		match,
@@ -11,6 +11,7 @@
 	} = $props()
 
 	let users: User[] = $state([])
+	let startError: string | null = $state(null)
 
 	const fetchPlayers = async () => {
 		const ids = match.players?.flatMap(player => (player.user ? [player.user._ref] : [])) || []
@@ -18,7 +19,7 @@
 	}
 
 	const handleBeginMatch = async () => {
-		await updateGameState(match._id, 'active', 'sim')
+		startError = await startMatch(match._id)
 	}
 
 	const handleLeaveMatch = async () => {
@@ -48,6 +49,7 @@
 		{/each}
 	</ul>
 	<button type="button" class="begin-match-button" onclick={handleBeginMatch}>Let's play!</button>
+	{#if startError}<p class="text-danger">{startError}</p>{/if}
 </div>
 
 <style>

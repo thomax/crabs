@@ -129,27 +129,21 @@ export const leaveMatch = async (matchId: string): Promise<Match | null> => {
 	return null
 }
 
-export const updateGameState = async (
-	matchId: string,
-	newState: string,
-	newPhase: string | undefined
-): Promise<Match | null> => {
+// Starts the match. The new state arrives on the match stream, so this only reports failure:
+// it returns an error message, or null when the match started.
+export const startMatch = async (matchId: string): Promise<string | null> => {
 	try {
-		const response = await fetch(serverOrigin + `/matches/${matchId}/state`, {
+		const response = await fetch(serverOrigin + `/matches/${matchId}/start`, {
 			method: 'POST',
 			credentials: 'include',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({ state: newState, phase: newPhase }),
 		})
 		if (response.ok) {
-			return await response.json()
-		} else {
-			console.log('Failed to change game state')
+			return null
 		}
+		const body = await response.json().catch(() => null)
+		return body?.error ?? `Couldn't start the match (${response.status})`
 	} catch (err) {
-		console.error('Error changing game state', err)
+		console.error('Error starting match', err)
+		return "Couldn't reach the server"
 	}
-	return null
 }
