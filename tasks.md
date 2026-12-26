@@ -9,12 +9,11 @@
    - ✅`score[]`: team, points, crabs safe
 
 2. **`gameConfig` singleton** in Studio, with the same defaults in code:
-   - crabs per team 10, crab speed 30 px/s, tide rise 18 px per sim
-   - sim/pick/play lengths 10/15/15 s, 4 cards offered, max 2 picks
-   - scoring: finish points 100/80/60/40/20, last-crab bonus 50, most-crabs bonus 50
-   - max rounds 15 (my addition, a safety cap)
-   - physics tuning: gravity, crab size, max climb height
-   - default team colors, and sprites for crab, ship, water and background
+   - ✅crabs per team 10, crab speed 30 px/s, tide rise 18 px per sim
+   - ✅sim/pick/play lengths 10/15/15 s, 4 cards offered, max 2 picks
+   - ✅scoring: finish points 100/80/60/40/20, last-crab bonus 50, most-crabs bonus 50
+   - ✅ gravity, crab size, etc
+   - ✅sprites for crab, ship, background
 3. **`map` document type:** name, terrain PNG (opaque = terrain), optional background, initial water level, optional spawn point.
 4. **Extend `eventCard`:** add `effect` (`speed`, `add-terrain`, `drop-object`, `impulse`, `kill`, `spawn`, `burrow`), effect params (`speedMultiplier`, `force`, `fallSpeed`, `removesTerrain`), a card `image` and an in-world `sprite`. A new event card is then just a new document that reuses an effect. Only a new effect needs code.
 5. **Fill in effect and params on the 8 eventCard documents.** Align Spawn's area: the README says 30×30, the dataset has 40×40.
