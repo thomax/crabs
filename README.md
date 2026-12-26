@@ -27,7 +27,7 @@ If a crab touches water, it instantly dies. If a crab suffers any kind of damage
 
 Any queued event cards (from the previous play phase) are applied on crabs and scenery.
 
-A sim phases lasts for 15 seconds, cannot be interrupted by player input, and unfolds identically on the server and all clients. If a seed is needed for determining random events, that seed is set on the match object when match is created. This ensures any replays are the same.
+A sim phase lasts 10 seconds, cannot be interrupted by player input, and unfolds identically on the server and all clients. If a seed is needed for determining random events, that seed is set on the match object when match is created. This ensures any replays are the same.
 
 At the end of a sim phase, the water level rises by a couple of pixels and any crabs caught in tide die and are removed. Note that the rising tide also raises the ship (finish point) by the same number of pixels.
 
@@ -75,12 +75,14 @@ We use PixiJS for rendering match state on the clients. We use Rapier for game p
 
 ## Configuration/options
 
-For varied gameplay, these parameters should be easily adjusted:
+For varied gameplay, these parameters should be clearly defined and easily adjusted:
 
-- How fast the tide rises
-- Length of sim, pick and play phases
+- Number of crabs on each team at match start (default 10)
+- Crab movement speed (default 30 px/s)
+- How fast the tide rises (default 18 px per sim phase)
+- Length of sim, pick and play phases (default 10, 15 and 15 seconds)
 - Rules for scoring
-- Change graphics for crabs, cards and scenery
+- Change sprites/graphics for crabs, ship, cards and scenery
 - Add sound
 - Introduce new event cards
 

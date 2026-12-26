@@ -3,6 +3,82 @@ import { defineField, defineType } from 'sanity'
 
 const createSlug = () => uuid().substring(0, 5)
 
+export const scoreEntry = defineType({
+	name: 'scoreEntry',
+	title: 'Score Entry',
+	type: 'object',
+	description: 'A card that has been played by the player',
+	fields: [
+		defineField({
+			name: 'user',
+			title: 'User',
+			type: 'reference',
+			to: { type: 'user' },
+		}),
+		defineField({
+			name: 'points',
+			title: 'Points',
+			type: 'number',
+			description: 'Points scored',
+		}),
+		defineField({
+			name: 'crabsSaved',
+			title: 'Crabs saved',
+			type: 'number',
+			description: 'Number of crabs saved',
+		}),
+	],
+})
+
+export const crab = defineType({
+	name: 'crab',
+	title: 'Crab',
+	type: 'object',
+	description: 'One crab. Its _key is the crab id.',
+	fields: [
+		defineField({
+			name: 'owner',
+			type: 'reference',
+			weak: true,
+			to: { type: 'user' },
+			description: "The owning player's user _id",
+		}),
+		defineField({ name: 'x', type: 'number' }),
+		defineField({ name: 'y', type: 'number' }),
+	],
+})
+
+export const worldState = defineType({
+	name: 'worldState',
+	title: 'World state',
+	type: 'object',
+	description: 'Snapshot of the world, written by the server before each sim phase.',
+	fields: [
+		defineField({
+			name: 'terrain',
+			type: 'text',
+			description: 'Terrain mask, compressed and base64-encoded (format defined in shared/).',
+		}),
+		defineField({
+			name: 'waterLevel',
+			type: 'number',
+			description: 'Water surface y in px. The ship sits on it at the right edge.',
+		}),
+		defineField({
+			name: 'crabs',
+			type: 'array',
+			of: [{ type: 'crab' }],
+			description: 'Crabs still alive. Dead crabs are removed.',
+		}),
+		defineField({
+			name: 'safeCrabs',
+			type: 'array',
+			of: [{ type: 'crab' }],
+			description: 'Crabs that reached the ship, in finish order (used for scoring).',
+		}),
+	],
+})
+
 export const match = defineType({
 	name: 'match',
 	title: 'Match',
@@ -50,8 +126,8 @@ export const match = defineType({
 			name: 'players',
 			title: 'Players',
 			type: 'array',
-			of: [{ type: 'reference', to: { type: 'user' } }],
-			description: 'Users who have joined the match. This field is managed by a serverless function',
+			of: [{ type: 'player' }],
+			description: 'Users who have joined the match, and some details about them',
 			fieldset: 'match-state',
 		}),
 		defineField({
@@ -62,18 +138,38 @@ export const match = defineType({
 			fieldset: 'match-state',
 		}),
 		defineField({
+			name: 'round',
+			title: 'Round',
+			type: 'number',
+			description: 'The current round of the match.',
+			fieldset: 'match-state',
+		}),
+		defineField({
+			name: 'currentPhaseEndsAt',
+			title: 'Current Phase Ends At',
+			type: 'datetime',
+			description: 'Current phase end time.',
+			fieldset: 'match-state',
+		}),
+		defineField({
+			name: 'offeredCards',
+			title: 'Cards offered',
+			type: 'array',
+			of: [{ type: 'reference', to: { type: 'eventCard' } }],
+			description: 'Cards presented to the players in the current pick phase.',
+			fieldset: 'match-state',
+		}),
+		defineField({
 			name: 'worldState',
 			title: 'World state',
-			type: 'array',
-			of: [{ type: 'object' }],
-			description: 'The current terrain shape. Coordinates for all crabs. The water level.',
+			type: 'worldState',
 			fieldset: 'match-state',
 		}),
 		defineField({
 			name: 'score',
 			title: 'Score',
 			type: 'array',
-			of: [{ type: 'object' }],
+			of: [{ type: 'scoreEntry' }],
 			description: 'Each player and their corresponding score.',
 		}),
 		defineField({
@@ -106,7 +202,7 @@ export const match = defineType({
 			const { slug, players, state, phase } = selection
 			return {
 				title: `${slug.current} [${state}/${phase || '-'}]`,
-				subtitle: `Players: ${players.length}`,
+				subtitle: `Players: ${players?.length || 0}`,
 			}
 		},
 	},

@@ -22,6 +22,10 @@ export const user = defineType({
 			type: 'string',
 		}),
 		defineField({
+			name: 'teamColor',
+			type: 'string',
+		}),
+		defineField({
 			name: 'imageUrl',
 			type: 'url',
 		}),

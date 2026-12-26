@@ -18,5 +18,5 @@
 		{/each}
 	</ul>
 {:else}
-	<button type="button" class="btn btn-info" onclick={handleLoginWithGoogle}>Log in with Google</button>
+	Log in to view your profile and matches.
 {/if}
