@@ -55,7 +55,7 @@ With event cards queued up, the next sim phase can begin.
 
 ## Crab movement
 
-Crabs can move accross any surface, including other crabs, in the direction that will get them closest to the finish point. "Closest" as in the shortest straight line (in the 2d grid of the world) from crab to finish point. A crab will never, on it's own accord, move into water.
+Crabs move toward the finish point (left or right) across any surface, including other crabs. They climb straight up walls and other crabs of any height, but not along overhangs: a crab that meets an overhang waits under it. A crab will never, on it's own accord, move into water.
 
 ## Scoring points
 

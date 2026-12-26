@@ -48,21 +48,19 @@
 
 ### 3. Simulation core (`shared/`, identical on server and clients)
 
-9. **Deterministic stepping.** Use `@dimforge/rapier2d-deterministic-compat` with a fixed timestep. Sim code must not use `Math.random`, `Date` or transcendental `Math.*` functions, whose results can differ between engines (e.g. iOS Safari vs Node). Server and clients both build a fresh world from the snapshot at the start of every sim.
-10. **Seeded PRNG** from `seed` + round, used for map choice, spawn positions and offered cards.
-11. **Terrain:**
-    - convert the map PNG to a mask (decoded on the server, e.g. with `pngjs`)
-    - add/remove-area operations
-    - compressed (de)serialization for `worldState`
-    - Rapier colliders built from the mask, rebuilt locally when terrain changes
-12. **Initial world:** spawn the crabs per team at the leftmost end of the island with a seeded spread. Set the water at the map's level and moor the ship at the right edge, on the water.
-13. **Crab movement:** head for the finish point (whichever way shortens the straight line to it), with gravity. Crabs climb terrain and other crabs up to the max climb height. They never step into water: they wait at the edge, or wherever they're blocked.
-14. **Water and ship:** a crab touching water dies, and any damage kills instantly. A crab touching the ship is safe: it leaves the world and its finish order (round, ms) is recorded.
-15. **`runSim(worldState, queuedEvents, config, seed, round)`:**
-    - Applies queued event cards at `queuedAt` in a fixed order. The area is `areaDimensions` centred on the target.
-    - Effects with `duration: phase` end with the sim.
-    - At the end, the tide and ship rise and crabs below the new water level die.
-    - Returns the end snapshot plus an event log, and can be stepped frame by frame for client playback.
+9.✅ **Deterministic stepping.** Use `@dimforge/rapier2d-deterministic-compat` with a fixed timestep. Sim code must not use `Math.random`, `Date` or transcendental `Math.*` functions, whose results can differ between engines (e.g. iOS Safari vs Node). Server and clients both build a fresh world from the snapshot at the start of every sim.
+
+10. ✅**Seeded PRNG** from `seed` + round, used for map choice, spawn positions and offered cards.
+
+11. ✅**Terrain:** - convert the map PNG to a mask (decoded on the server, e.g. with `pngjs`) - add/remove-area operations - compressed (de)serialization for `worldState` - Rapier colliders built from the mask, rebuilt locally when terrain changes
+
+12. ✅**Initial world:** spawn the crabs per team at the leftmost end of the island with a seeded spread. Set the water at the map's level and moor the ship at the right edge, on the water.
+
+13. ✅**Crab movement:** head left or right toward the finish point across any surface, with gravity. Crabs climb straight up terrain and other crabs of any height, and wait under overhangs. They never step into water: they wait at the edge, or wherever they're blocked.
+
+14. ✅**Water and ship:** a crab touching water dies, and any damage kills instantly. A crab touching the ship is safe: it leaves the world and its finish order is recorded.
+
+15. ✅**`runSim(worldState, queuedEvents, config, seed, round)`:** - Applies queued event cards at `queuedAt` in a fixed order. The area is `areaDimensions` centred on the target. - Effects with `duration: phase` end with the sim. - At the end, the tide and ship rise and crabs below the new water level die. - Returns the end snapshot plus an event log, and can be stepped frame by frame for client playback.
 
 ### 4. Server game loop (Express)
 

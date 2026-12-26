@@ -62,7 +62,7 @@ export const worldState = defineType({
 		defineField({
 			name: 'waterLevel',
 			type: 'number',
-			description: 'Water surface y in px. The ship sits on it at the right edge.',
+			description: 'Tide height in px above the bottom edge of the map. The ship sits on the water at the right edge.',
 		}),
 		defineField({
 			name: 'crabs',
